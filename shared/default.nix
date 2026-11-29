@@ -613,7 +613,6 @@ in
     blender           # modelado 3D
     vscode            # editor PRINCIPAL (default en mimeApps text/* + $EDITOR + git core.editor)
                       # Copilot NO se usa: VS Code queda solo como editor
-    obsidian          # Vault visual para RS Brain (memoria compartida local)
     nodejs_24         # Node.js + npm
     bun               # runtime JS rapido
     python3           # nini (~/.local/bin/nini) es un script python3
