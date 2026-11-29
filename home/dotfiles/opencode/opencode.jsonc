@@ -16,6 +16,15 @@
     },
     "buffer": 20000
   },
+  // Memoria compartida (OAuth: `opencode mcp auth rs-brain`).
+  "mcp": {
+    "servers": {
+      "rs-brain": {
+        "type": "remote",
+        "url": "https://brain.rsanjur.com/mcp"
+      }
+    }
+  },
   // llama.cpp sirve Spark-X2.6-4B en 127.0.0.1:8091. Iniciar con `local-ai chat`.
   // El servicio usa -ub 256; no subirlo a 512, puede colgar la GPU durante el prefill.
   "providers": {
