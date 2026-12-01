@@ -221,6 +221,7 @@ RUSTEOF
     xdg-desktop-portal-hyprland # implementación de captura para Hyprland
     freecad # CAD 3D paramétrico
     yt-dlp # descarga de YouTube (y 1000 sitios más); el wrapper `ytdl` de .zshrc lo endulza
+    jellyfin-desktop # cliente de Jellyfin (ver el servidor desde el PC)
     feishin # cliente de escritorio para Navidrome/Subsonic (Jellyfin de música)
     libnotify # notify-send para la acción "Montar imagen" de Nemo y scripts
     dconf   # necesario para forzar tema GTK en home.activation
