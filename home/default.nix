@@ -222,7 +222,15 @@ RUSTEOF
     freecad # CAD 3D paramétrico
     yt-dlp # descarga de YouTube (y 1000 sitios más); el wrapper `ytdl` de .zshrc lo endulza
     jellyfin-desktop # cliente de Jellyfin (ver el servidor desde el PC)
-    feishin # cliente de escritorio para Navidrome/Subsonic (Jellyfin de música)
+    # Feishin (Electron) sin aceleracion GPU: ahorra VRAM en reposo.
+    (symlinkJoin {
+      name = "feishin-nogpu";
+      paths = [ feishin ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/feishin --add-flags "--disable-gpu"
+      '';
+    }) # cliente de escritorio para Navidrome/Subsonic (Jellyfin de música)
     libnotify # notify-send para la acción "Montar imagen" de Nemo y scripts
     dconf   # necesario para forzar tema GTK en home.activation
     zenity  # diálogos para "Extraer RAR"

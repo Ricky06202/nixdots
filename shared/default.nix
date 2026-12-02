@@ -586,7 +586,16 @@ in
     gamescope          # capa de juego: FSR1 universal + FSR3 FG en algunos títulos (útil en amd)
     opencode          # asistente de IA (este)
     librewolf         # navegador principal (fork de Firefox con uBlock Origin preinstalado + privacidad)
-    zapzap            # cliente de WhatsApp para Linux
+    # ZapZap (Qt WebEngine) sin aceleracion GPU: ahorra VRAM en reposo.
+    # ZapZap fusiona QTWEBENGINE_CHROMIUM_FLAGS del entorno con los suyos.
+    (symlinkJoin {
+      name = "zapzap-nogpu";
+      paths = [ zapzap ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/zapzap --set QTWEBENGINE_CHROMIUM_FLAGS "--disable-gpu"
+      '';
+    })                # cliente de WhatsApp para Linux
     lutris            # gestor de juegos
     wineWow64Packages.stableFull  # wine completo (wow64: 32+64 bits) para ejecutar .exe
     winetricks        # instala complementos de wine (DirectX, VC++, etc.)
@@ -669,7 +678,15 @@ in
     loupe             # visor de imágenes (GNOME, ligero, Wayland nativo)
     gvfs              # daemon de red para Nemo (SMB, MTP, network browsing)
     cifs-utils        # mount.cifs para el NAS (/mnt/flix, ver fileSystems)
-    vesktop           # Discord con Vencord (reemplaza a discord, más estable en Wayland)
+    # vesktop sin aceleracion GPU (flag de Chromium, pisa el ajuste de la GUI).
+    (symlinkJoin {
+      name = "vesktop-nogpu";
+      paths = [ vesktop ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/vesktop --add-flags "--disable-gpu"
+      '';
+    })                # Discord con Vencord (reemplaza a discord, más estable en Wayland)
     # Escritorio Caelestia AW (fork con live wallpapers; quickshell de nixpkgs
     # precompilado + CLI fork). Evita compilar el quickshell-git (~1h). Ver flake.nix.
     caelestiaShellAW
