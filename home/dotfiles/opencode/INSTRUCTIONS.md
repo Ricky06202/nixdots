@@ -106,34 +106,6 @@ La memoria local de la sección anterior queda solo para recordatorios y detalle
   amd = sin límite. Vars `MANGOHUD_CONFIGFILE`/`MANGOHUD_DLSYM` son sessionVariables globales.
 - **zsh**: NO añadir alias `z` (pisa la función de zoxide y rompe el salto).
   Highlight/autosuggestions/zoxide/fzf son nativos de home-manager, NO plugins de omz.
-- **Sunshine (amd, MODO SIMPLE 2026-10)**: game-stream host para la laptop de
-  ella via Moonlight. TODO bajo el usuario **ricky** (user-unit del modulo,
-  autoStart default): captura wl-screencopy sobre TU Hyprland (socket propio,
-  sin ACLs), apps via gamescope => window rule class=gamescope (ws6,
-  HEADLESS-1, fullscreen, NO_FOCUS: nunca roba el teclado/raton locales).
-  Ella juega con SU cuenta de
-  Steam dentro de TU usuario: un solo Steam online a la vez (acordado).
-  - ricky necesita grupo `uinput` (mando xone) + `input`; lo pone
-    hosts/amd/configuration.nix (users.users.ricky.extraGroups) y el modulo
-    hardware.uinput.enable.
-  - **NO volver a la arquitectura de usuaria separada `ella`**: murio por (a)
-    wine exige pfx PROPIEDADE del usuario (los ACLs no valen) y (b) 2 steam
-    simultaneos exigen uid real. prefijos compartidos = sin sentido.
-  - Audio: stream_audio=false (juego mudo en stream, sin fugas).
-  - Sin guards/scripts de foco (focus-guard y pad-focus BORRADOS: fragiles
-    con la API Lua 0.56). La rule usa `no_focus = true` (campo Lua de
-    hl.window_rule en 0.56): la ventana gamescope jamas toma foco teclado.
-    Implicacion: teclado/raton INYECTADOS por sunshine (fake-input, siguen el
-    foco) no llegan a su Steam => ella juega con mando xone (uinput=evdev
-    global, ignora foco) y raton del stream (eventos de puntero, idem).
-  - Steam app del menu: gamescope -w 1920 -h 1080 --force-windows-fullscreen
-    -- steam (el anidado llena el area util; HEADLESS-1 es 1080p y es lo que
-    se captura). OJO: Caelestia reserva 60+10px en TODOS los monitores =>
-    la ventana util real es 1830x1040; el stream lo ve con barras. Para
-    1080p limpios habria que excluir HEADLESS-1 de las barras de caelestia.
-  - Web UI: https://127.0.0.1:47990. Logs: journalctl --user -u sunshine.
-    Apps se editan EN EL REPO (services.sunshine.applications); el editor
-    web deja de guardar cuando estan declaradas.
 ## Git
 - Identity se configura POR REPO (no global): user.name "Ricky06202",
   email ricardosanjurg@gmail.com.

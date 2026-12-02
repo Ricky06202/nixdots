@@ -551,14 +551,6 @@ EOF
     executable = true;
     force = true;
   };
-  # headless-setup.sh: crea HEADLESS-1 al iniciar la sesion (lo ejecuta el
-  # exec_cmd de monitors-amd.lua). Sin registro, el monitor fantasma de
-  # Moonlight no aparece tras un boot limpio.
-  home.file.".config/hypr/headless-setup.sh" = {
-    source = ./dotfiles/hypr/headless-setup.sh;
-    executable = true;
-    force = true;
-  };
   home.file.".config/hypr/warmup.sh" = {
     source = ./dotfiles/hypr/warmup.sh;
     executable = true;

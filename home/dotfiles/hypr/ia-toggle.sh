@@ -3,7 +3,7 @@
 # Pensado para el lanzador de Caelestia, un atajo de Hyprland o un .desktop.
 #
 # Contexto: Spark ocupa ~7.5 de los 8 GB de VRAM. Con la IA prendida los juegos
-# y Sunshine van mal; con la IA apagada opencode/nini/el celular no tienen
+# van mal; con la IA apagada opencode/nini/el celular no tienen
 # modelo. Esto cambia entre los dos estados y avisa con una notificacion.
 set -uo pipefail
 
