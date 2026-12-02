@@ -7,12 +7,12 @@
 --     DRM "connector DP-1 incapable of vrr"). NO poner vrr=1 aqui.
 --   * Hotplug y renegociacion mas fiables que HDMI (menos pantallas negras
 --     al despertar del DPMS).
--- 4K NATIVO con scale=2: area logica 1920x1080 (mismo tamano de UI que el
--- viejo 1080p) pero nitido de verdad. Los juegos siguen renderizando a la
--- resolucion que elijas DENTRO del juego (1080p recomendado en la RX 7600);
--- el modo del monitor no los limita. Escala ENTERA => sin borrosidad ni en
--- XWayland. (Por HDMI esto era imposible: el 1.4 del panel solo daba 4K@30.)
-hl.monitor({ output = "DP-1", mode = "3840x2160@60", position = "0x0", scale = 2 })
+-- 1080p con scale=1 (2026-12): menos VRAM y menos trabajo de composicion que
+-- 4K@scale2. El area logica sigue siendo 1920x1080, asi que caelestia, el
+-- cursor (24) y las fuentes conservan el mismo tamano aparente; solo se pierde
+-- nitidez. A 1080p el panel solo ofrece 60 Hz (60.00/59.94 en
+-- `hyprctl monitors all`): 60 es el maximo.
+hl.monitor({ output = "DP-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
 
 -- ===== WORKSPACES ANCLADOS AL MONITOR PRINCIPAL =====
 -- El host amd solo tiene un monitor fisico (DP-1): los workspaces 1-10 quedan
