@@ -222,6 +222,7 @@ RUSTEOF
     freecad # CAD 3D paramétrico
     yt-dlp # descarga de YouTube (y 1000 sitios más); el wrapper `ytdl` de .zshrc lo endulza
     jellyfin-desktop # cliente de Jellyfin (ver el servidor desde el PC)
+    (pkgs.callPackage ../packages/claude-desktop { }) # Claude Desktop oficial (beta Linux, .deb empaquetado)
     # Feishin (Electron) sin aceleracion GPU: ahorra VRAM en reposo.
     (symlinkJoin {
       name = "feishin-nogpu";
