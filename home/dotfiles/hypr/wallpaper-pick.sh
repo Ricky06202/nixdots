@@ -17,11 +17,11 @@ fi
 
 # Elige una imagen al azar (los wallpapers son symlinks al store: usar find -L /
 # -type f o -type l para no dejarlos fuera, y excluir los .hm-bak de home-manager).
-# Incluye los videos animados de Animated/ (maxdepth 2): el CLI de Caelestia ya
-# distingue is_video y genera su thumbnail. Mezcla natural (1 video en el pool).
+# Solo imagenes: los videos (Animated/) quedan fuera de la rotacion
+# (consumen VRAM/GPU de forma continua). Siguen disponibles a mano desde la GUI.
 PICK=$(find -L "$WALL_DIR" -maxdepth 2 -type f ! -name "*.hm-bak" \
-    \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \
-       -o -iname "*.mp4" -o -iname "*.webm" -o -iname "*.mkv" \) 2>/dev/null | shuf -n 1)
+    \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
+    2>/dev/null | shuf -n 1)
 
 if [ -n "$PICK" ]; then
     # Delegar en el CLI nativo (actualiza current/path.txt/thumbnail y regenera
@@ -42,13 +42,7 @@ if [ -n "$PICK" ]; then
         ln -sf "$PICK" "$STATE_DIR/current"
         echo "$PICK" > "$STATE_DIR/path.txt"
     fi
-    # hyprlock solo muestra imágenes: si el elegido es video, copiar el
-    # thumbnail que Caelestia genera (está como symlink actual en el state).
     # El origen es 444 (store), así que cp heredaría el permiso de solo lectura
     # y bloquearía la siguiente rotación: copiar a temporal + mv.
-    case "${PICK##*.}" in
-        mp4|webm|mkv)   SRC="$STATE_DIR/thumbnail.jpg" ;;
-        *)              SRC="$PICK" ;;
-    esac
-    cp -f "$SRC" "$LOCK_WALL.tmp.$$" && mv -f "$LOCK_WALL.tmp.$$" "$LOCK_WALL"
+    cp -f "$PICK" "$LOCK_WALL.tmp.$$" && mv -f "$LOCK_WALL.tmp.$$" "$LOCK_WALL"
 fi
