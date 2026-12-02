@@ -223,15 +223,10 @@ RUSTEOF
     yt-dlp # descarga de YouTube (y 1000 sitios más); el wrapper `ytdl` de .zshrc lo endulza
     jellyfin-desktop # cliente de Jellyfin (ver el servidor desde el PC)
     (pkgs.callPackage ../packages/claude-desktop { }) # Claude Desktop oficial (beta Linux, .deb empaquetado)
-    # Feishin (Electron) sin aceleracion GPU: ahorra VRAM en reposo.
-    (symlinkJoin {
-      name = "feishin-nogpu";
-      paths = [ feishin ];
-      nativeBuildInputs = [ makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/feishin --add-flags "--disable-gpu"
-      '';
-    }) # cliente de escritorio para Navidrome/Subsonic (Jellyfin de música)
+    # Feishin CON aceleracion GPU a proposito: con --disable-gpu, Electron 43 en
+    # Wayland nunca dispara ready-to-show y la ventana no aparece al iniciar
+    # (habia que abrirlo dos veces). Cuesta ~100 MiB de VRAM en reposo.
+    feishin # cliente de escritorio para Navidrome/Subsonic (Jellyfin de música)
     libnotify # notify-send para la acción "Montar imagen" de Nemo y scripts
     dconf   # necesario para forzar tema GTK en home.activation
     zenity  # diálogos para "Extraer RAR"
