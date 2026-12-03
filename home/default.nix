@@ -669,6 +669,26 @@ EOF
   # comando y skills. EL CONTEXTO que opencode carga en cada chat nuevo vive aquí
   # (repo público, sin secretos). La API key NO va aquí: se guarda aparte en
   # ~/.local/share/opencode/auth.json (secreto, local).
+  # VS Code / Copilot: enlaces EDITABLES al repo (mkOutOfStoreSymlink), porque
+  # VS Code reescribe estos archivos desde su UI (Manage Language Models, MCP);
+  # sus cambios quedan como diff en nixdots. Ruta fija ~/Dev/nixdots.
+  # - chatLanguageModels.json: Qwen local via llama-think-proxy (:8092),
+  #   vision, selector de razonamiento none/high. apiKey es relleno, no secreto.
+  # - prompts/qwen-local.agent.md: agente "Qwen Local" con pocas tools.
+  # - mcp.json: busqueda web con Exa (publico, sin clave), igual que opencode.
+  home.file.".config/Code/User/chatLanguageModels.json" = lib.mkIf (hostName == "amd") {
+    source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Dev/nixdots/home/dotfiles/vscode/chatLanguageModels.json";
+    force = true;
+  };
+  home.file.".config/Code/User/prompts/qwen-local.agent.md" = lib.mkIf (hostName == "amd") {
+    source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Dev/nixdots/home/dotfiles/vscode/prompts/qwen-local.agent.md";
+    force = true;
+  };
+  home.file.".config/Code/User/mcp.json" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Dev/nixdots/home/dotfiles/vscode/mcp.json";
+    force = true;
+  };
+
   home.file.".config/opencode/opencode.jsonc" = {
     source = ./dotfiles/opencode/opencode.jsonc;
     force = true;
