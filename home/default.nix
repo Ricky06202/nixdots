@@ -2,8 +2,9 @@
 
 let
   # Modelo local (host amd): Qwen3.5-9B Q4_K_M, unico modelo (decision
-  # 2026-12-03). Hibrido DeltaNet (solo 8/32 capas con KV); en Vulkan ~18 tok/s
-  # y ~210 t/s de prefill, ctx 65536 con VRAM ~6.9 GB. Spark (58 tok/s) se
+  # 2026-12-03). Hibrido DeltaNet (solo 8/32 capas con KV); corre en ROCm
+  # (gfx1102): ~38 tok/s y ~1000 t/s de prefill, ctx 65536 con VRAM ~7.5 GB.
+  # En Vulkan las capas DeltaNet iban lentas (16 tok/s, 209 t/s de prefill). Spark (58 tok/s) se
   # reemplazo por preferir un solo modelo mas capaz; Qwen3.5-4B midio ~21 tok/s,
   # casi igual, por eso el 9B. Cambiar aqui para probar otro GGUF (debe existir
   # en ~/Dev/models) y aplicar rebuild.
@@ -735,14 +736,16 @@ EOF
   # Decision del usuario (2026-11-17): el modelo arranca APAGADO. Se prende a
   # mano con `local-ai chat` o el toggle de Caelestia (`ia-toggle`), y se apaga
   # con `local-ai off`. Asi la GPU queda libre para jugar/streaming por defecto.
-  # Coste si esta prendido: ~6.9 de los 8 GB de VRAM tomados.
-  # Contexto 65536 (decision 2026-12-03, mas contexto para opencode): ~6.9 GB,
-  # pp ~208 t/s, tg ~16 tok/s. Con 131072 ocupa 7.86 GB (~330 MB de margen), se
+  # Coste si esta prendido: ~7.5-7.7 de los 8 GB de VRAM tomados (ROCm).
+  # Backend ROCm solo para gfx1102 (decision 2026-12-03): pp ~1023 t/s y tg
+  # ~38 tok/s contra 209/16 en Vulkan; usa ~560 MB mas de VRAM, margen ~500 MB.
+  # rocmGpuTargets debe ser lista. Contexto 65536 (mas contexto para opencode).
+  # Referencia Vulkan con 65536: ~6.9 GB, pp ~208 t/s, tg ~16 tok/s. Con 131072 ocupa 7.86 GB (~330 MB de margen), se
   # derrama a GTT y cae a ~5 tok/s; con 32768 usa ~6.5 GB y da ~18 tok/s (su
   # techo). Solo 8/32 capas guardan KV (hibrido DeltaNet), por eso el KV es
   # barato aun asi.
-  # OJO con -ub: 256 es OBLIGATORIO (con 512 el prefill de 8k+ cuelga la GPU:
-  # "ring comp_1.1.1 timeout" + vk::DeviceLostError); -c es el tope de contexto,
+  # -ub 256: en Vulkan 512 colgaba la GPU en prefill de 8k+ ("ring comp_1.1.1
+  # timeout"); en ROCm 512/1024 no cuelgan pero solo ganan ~4%, se deja 256; -c es el tope de contexto,
   # -ub el microbatch de prefill, no lo confundas.
   # --jinja activa el template del GGUF y es REQUISITO para el tool calling.
   systemd.user.services."llama-chat" = lib.mkIf (hostName == "amd") {
@@ -751,7 +754,7 @@ EOF
       Type = "simple";
       # Ruta absoluta (no `%h`): asi el comando se puede probar tal cual con
       # `systemd-run` antes de aplicar el rebuild, sin depender de especificadores.
-      ExecStart = "${pkgs.llama-cpp.override { vulkanSupport = true; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja";
+      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja";
       # Recupera cualquier salida inesperada; systemctl stop (Caelestia/local-ai off)
       # sigue siendo manual y no provoca un reinicio automático.
       Restart = "always";

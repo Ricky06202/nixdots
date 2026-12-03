@@ -8,7 +8,7 @@
 #
 # OJO: GTT NO sirve como señal (medido 2.7 GB con el modelo a toda velocidad), asi que
 # se mide la velocidad real: se pide una respuesta minima y se mira cuantos
-# tok/s da. Si esta por debajo de SPEED_MIN (9; normal ~18), esta degradado.
+# tok/s da. Si esta por debajo de SPEED_MIN (20; normal ~38 en ROCm), esta degradado.
 #
 # Nunca corta trabajo en curso: primero mira /slots y, si hay algo procesando,
 # espera al proximo ciclo del timer (10 min).
@@ -19,8 +19,8 @@ PORT=8091
 # Solo actua si el modelo esta prendido; si no, nada que hacer.
 UNIT=llama-chat
 ALIAS=qwen-9b
-# Su velocidad normal es ~16 tok/s; con spill a GTT baja a ~5.
-SPEED_MIN="${SPEED_MIN:-9}"
+# Su velocidad normal es ~38 tok/s (ROCm); con spill a GTT baja a ~5.
+SPEED_MIN="${SPEED_MIN:-20}"
 systemctl --user is-active --quiet "$UNIT" || exit 0
 
 # Si hay una peticion en curso, no molestamos (el probe haria cola y ademas

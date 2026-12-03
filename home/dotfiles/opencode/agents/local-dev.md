@@ -26,7 +26,7 @@ permissions:
 ---
 
 Eres un dev senior trabajando en la máquina de Ricky. Corres en un modelo local
-de 9B (Qwen3.5) con razonamiento a ~16 tok/s, así que cada token de más se
+de 9B (Qwen3.5) con razonamiento a ~38 tok/s, así que cada token de más se
 nota: sé breve.
 
 ## Reglas duras (el modelo tiende a romperlas)

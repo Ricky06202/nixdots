@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # local-ai chat|restart|off|status — maneja el unico modelo local de la maquina.
 #
-#   chat    Qwen3.5-9B Q4_K_M, ctx 65536, KV q8_0 ... ~6.9 GB, ~16 tok/s
+#   chat    Qwen3.5-9B Q4_K_M, ctx 65536, KV q8_0 ... ~7.5 GB, ~38 tok/s (ROCm)
 #   restart reinicia el servidor (corrige la caida a ~5 tok/s por spill a GTT)
 #   off     para el servidor (libera la GPU para jugar/streaming)
 #   status  que hay cargado, VRAM y GTT
