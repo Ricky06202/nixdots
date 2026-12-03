@@ -11,6 +11,9 @@ let
   # Se borraron gemma-3-4b-it, granite-4.1-3b y Qwen3-Coder 30B (MoE a 20 tok/s).
   chatModel = "Qwen3.5-9B-Q4_K_M.gguf";
   chatAlias = "qwen-9b";
+  # Vision: proyector multimodal en CPU (--no-mmproj-offload), 0 VRAM extra.
+  # Medido: imagen 1080p ~36 s (≈2056 tokens), 512px ~2.3 s.
+  chatMmproj = "Qwen3.5-9B-mmproj-F16.gguf";
 in
 {
   # Caelestia: usar ~/Imágenes/wallpapers como carpeta de fondos
@@ -754,7 +757,7 @@ EOF
       Type = "simple";
       # Ruta absoluta (no `%h`): asi el comando se puede probar tal cual con
       # `systemd-run` antes de aplicar el rebuild, sin depender de especificadores.
-      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja";
+      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja --mmproj ${config.home.homeDirectory}/Dev/models/${chatMmproj} --no-mmproj-offload";
       # Recupera cualquier salida inesperada; systemctl stop (Caelestia/local-ai off)
       # sigue siendo manual y no provoca un reinicio automático.
       Restart = "always";
