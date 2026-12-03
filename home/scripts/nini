@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""nini — asistente de terminal: Spark local primero, DeepSeek como respaldo (v4 mini-opencode)."""
+"""nini — asistente de terminal: Qwen local primero, DeepSeek como respaldo (v4 mini-opencode)."""
 import json, os, re, sys, subprocess, urllib.request, urllib.error, time, uuid
 from pathlib import Path
 
@@ -8,8 +8,8 @@ DEEPSEEK_URL  = "https://api.deepseek.com/chat/completions"
 DEEPSEEK_MODEL = "deepseek-chat"
 SPARK_URL     = "http://127.0.0.1:8091/v1/chat/completions"
 SPARK_MODELS  = "http://127.0.0.1:8091/v1/models"
-SPARK_MODEL   = "spark-4b"
-THINK_MODE    = False  # Spark razona por defecto y se come los tokens; --think lo prende
+SPARK_MODEL   = "qwen-9b"
+THINK_MODE    = False  # Qwen razona por defecto y se come los tokens; --think lo prende
 
 API_KEY = Path.home() / ".config" / "nini" / "api.key"
 HISTORY = Path.home() / ".config" / "nini" / "history.jsonl"
@@ -297,12 +297,12 @@ def detect_provider(forced=None):
         return
     if spark_available():
         PROVIDER = "spark"
-        print(f"{DIM}Backend: Spark local ({SPARK_MODEL}){RESET}")
+        print(f"{DIM}Backend: Qwen local ({SPARK_MODEL}){RESET}")
     elif API_KEY.is_file():
         PROVIDER = "deepseek"
-        print(f"{DIM}Backend: DeepSeek (Spark apagado){RESET}")
+        print(f"{DIM}Backend: DeepSeek (modelo local apagado){RESET}")
     else:
-        print(f"{RED}Error:{RESET} Spark no esta levantado y no hay API key de DeepSeek.")
+        print(f"{RED}Error:{RESET} El modelo local no esta levantado y no hay API key de DeepSeek.")
         print(f"  - levanta el modelo local: local-ai chat")
         print(f"  - o crea {API_KEY} con tu key de DeepSeek (una linea)")
         sys.exit(1)
@@ -327,16 +327,16 @@ def ask_spark(system_prompt, user_prompt, max_tokens=150, temperature=0.0):
             with urllib.request.urlopen(req, timeout=300) as resp:
                 data = json.loads(resp.read())
         except urllib.error.HTTPError as e:
-            raise RuntimeError(f"Spark error {e.code}: {e.read().decode(errors='replace')[:200]}")
+            raise RuntimeError(f"Qwen error {e.code}: {e.read().decode(errors='replace')[:200]}")
         except Exception as e:
-            raise RuntimeError(f"Spark sin conexion (levanta el modelo con: local-ai chat): {e}")
+            raise RuntimeError(f"Modelo local sin conexion (levanta el modelo con: local-ai chat): {e}")
         msg = data["choices"][0]["message"]
         content = (msg.get("content") or "").strip()
         if not content and (msg.get("reasoning_content") or "").strip():
             content = msg["reasoning_content"].strip()
         if content:
             return content
-    raise RuntimeError(f"Spark devolvio respuesta vacia tras 2 intentos ({SPARK_MODEL})")
+    raise RuntimeError(f"Modelo local devolvio respuesta vacia tras 2 intentos ({SPARK_MODEL})")
 
 def ask_deepseek(system_prompt, user_prompt, max_tokens=150, temperature=0.0):
     with open(API_KEY) as f:
@@ -384,9 +384,9 @@ def ask(system_prompt, user_prompt, max_tokens=150, temperature=0.0):
             last_err = str(e)
             print(f"{YELLOW}⚠ {last_err}{RESET}")
             if p == "deepseek":
-                print(f"  Sin internet?→ pasando a Spark local (offline OK)...")
+                print(f"  Sin internet?→ pasando a Qwen local (offline OK)...")
             else:
-                print(f"  Spark caído (¿local-ai chat?) → pasando a DeepSeek...")
+                print(f"  Modelo local caído (¿local-ai chat?) → pasando a DeepSeek...")
     print(f"{RED}Error:{RESET} ambos backends fallaron.")
     print(f"  {last_err}")
     sys.exit(1)
@@ -803,15 +803,15 @@ def auto_chain(user_text, system_prompt, max_steps=MAX_STEPS):
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
-HELP_TEXT = f"""{BOLD}nini{RESET} v4 — asistente terminal (Spark local + DeepSeek respaldo)
+HELP_TEXT = f"""{BOLD}nini{RESET} v4 — asistente terminal (Qwen local + DeepSeek respaldo)
 
 {BOLD}Backend (automático):{RESET}
-  - Si Spark (llama.cpp :8091) responde -> usa spark-4b (offline, gratis, sin key)
+  - Si el modelo local (llama.cpp :8091) responde -> usa qwen-9b (offline, gratis, sin key)
     Levantalo con: local-ai chat
   - Si no -> usa DeepSeek (key en {API_KEY.name})
-  - Si DeepSeek falla (sin internet) -> cae automatico a Spark local
+  - Si DeepSeek falla (sin internet) -> cae automatico a Qwen local
   Fuerza uno: --api spark | --api deepseek
-  Spark razona solo con --smart; por defecto responde directo (mas rapido).
+  Qwen razona solo con --smart; por defecto responde directo (mas rapido).
 
 {BOLD}Uso:{RESET}
   nini <pregunta u orden>            consulta sistema / comando (auto-chain)
@@ -923,7 +923,7 @@ def main():
         task_text = re.sub(r'--dev\s*', '', user_text)
     if is_dev:
         if PROVIDER == "spark":
-            print(f"{DIM}Modo dev con Spark local: 4B, lento en prompts largos. Para código pesado: --api deepseek.{RESET}")
+            print(f"{DIM}Modo dev con Qwen local: 4B, lento en prompts largos. Para código pesado: --api deepseek.{RESET}")
         step, summary = dev_agent(task_text, files_ctx, dev_steps, dry_run)
         return
 

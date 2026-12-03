@@ -3,7 +3,7 @@
 //
 // Se rellena y se ve nítido cuando llama-chat está activo; queda en outline
 // atenuado cuando el modelo está apagado (GPU libre para juegos). Al hacer clic
-// corre ~/.local/bin/ia-toggle, que prende/apaga Spark y avisa por notificación.
+// corre ~/.local/bin/ia-toggle, que prende/apaga Qwen 9B y avisa por notificación.
 //
 // Lo instala el postInstall del shell (flake.nix) en modules/bar/components/ y
 // StatusIcons.qml lo registra como elemento "ai". El estado se consulta con

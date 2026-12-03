@@ -1,15 +1,15 @@
 { config, pkgs, lib, hostName ? "laptop", cliAw, ... }:
 
 let
-  # Modelo local (host amd). Spark-X2.6 4B Q4_K_M entra completo en la GPU.
-  # Medido en la RX 7600 (2026-11-16, thinking apagado): 54 tok/s a ctx corto,
-  # 29 a 2k, 19-25 de 8k a 31k. Cambiar aqui para probar otro GGUF (debe
-  # existir en ~/Dev/models) y aplicar rebuild.
-  # Se probaron y se borraron gemma-3-4b-it y granite-4.1-3b: Granite era mas
-  # rapido (70/62/47) pero este razona, hace tool calling y es el unico que
-  # queda descargado. Qwen3-Coder 30B tambien se borro (MoE a 20 tok/s).
-  chatModel = "Spark-X2.6-4B-Q4_K_M.gguf";
-  chatAlias = "spark-4b";
+  # Modelo local (host amd): Qwen3.5-9B Q4_K_M, unico modelo (decision
+  # 2026-12-03). Hibrido DeltaNet (solo 8/32 capas con KV); en Vulkan ~18 tok/s
+  # y ~210 t/s de prefill, ctx 65536 con VRAM ~6.9 GB. Spark (58 tok/s) se
+  # reemplazo por preferir un solo modelo mas capaz; Qwen3.5-4B midio ~21 tok/s,
+  # casi igual, por eso el 9B. Cambiar aqui para probar otro GGUF (debe existir
+  # en ~/Dev/models) y aplicar rebuild.
+  # Se borraron gemma-3-4b-it, granite-4.1-3b y Qwen3-Coder 30B (MoE a 20 tok/s).
+  chatModel = "Qwen3.5-9B-Q4_K_M.gguf";
+  chatAlias = "qwen-9b";
 in
 {
   # Caelestia: usar ~/Imágenes/wallpapers como carpeta de fondos
@@ -735,12 +735,12 @@ EOF
   # Decision del usuario (2026-11-17): el modelo arranca APAGADO. Se prende a
   # mano con `local-ai chat` o el toggle de Caelestia (`ia-toggle`), y se apaga
   # con `local-ai off`. Asi la GPU queda libre para jugar/streaming por defecto.
-  # Coste si esta prendido: ~7.5 de los 8 GB de VRAM tomados.
-  # 128k de contexto (el maximo fisico en esta GPU). El modelo declara 1M, pero
-  # el KV de esta arquitectura cuesta 36 KiB/token en f16 (9 capas de atencion
-  # completa x 4 KV heads x 256 head_dim x K+V x 2 bytes): 1M serian 36 GiB
-  # (18 GiB en q8_0) y la tarjeta tiene 8. Con KV q8_0 y ctx 131072 queda en
-  # 7.5 G de VRAM, igual que TwIL. Si el escritorio se queja, bajar a 65536.
+  # Coste si esta prendido: ~6.9 de los 8 GB de VRAM tomados.
+  # Contexto 65536 (decision 2026-12-03, mas contexto para opencode): ~6.9 GB,
+  # pp ~208 t/s, tg ~16 tok/s. Con 131072 ocupa 7.86 GB (~330 MB de margen), se
+  # derrama a GTT y cae a ~5 tok/s; con 32768 usa ~6.5 GB y da ~18 tok/s (su
+  # techo). Solo 8/32 capas guardan KV (hibrido DeltaNet), por eso el KV es
+  # barato aun asi.
   # OJO con -ub: 256 es OBLIGATORIO (con 512 el prefill de 8k+ cuelga la GPU:
   # "ring comp_1.1.1 timeout" + vk::DeviceLostError); -c es el tope de contexto,
   # -ub el microbatch de prefill, no lo confundas.
@@ -751,7 +751,7 @@ EOF
       Type = "simple";
       # Ruta absoluta (no `%h`): asi el comando se puede probar tal cual con
       # `systemd-run` antes de aplicar el rebuild, sin depender de especificadores.
-      ExecStart = "${pkgs.llama-cpp.override { vulkanSupport = true; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 131072 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja";
+      ExecStart = "${pkgs.llama-cpp.override { vulkanSupport = true; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja";
       # Recupera cualquier salida inesperada; systemctl stop (Caelestia/local-ai off)
       # sigue siendo manual y no provoca un reinicio automático.
       Restart = "always";
@@ -780,7 +780,7 @@ EOF
     };
   };
 
-  # Toggle de la IA local: un toque prende/apaga Spark y avisa por notificacion.
+  # Toggle de la IA local: un toque prende/apaga Qwen 9B y avisa por notificacion.
   # Se usa desde el lanzador de Caelestia (entrada .desktop), el botón de la barra
   # o a mano. SUPER+I queda reservado al bloqueo de pantalla.
   home.file.".local/bin/ia-toggle" = lib.mkIf (hostName == "amd") {

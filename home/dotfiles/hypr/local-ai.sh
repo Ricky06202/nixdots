@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # local-ai chat|restart|off|status — maneja el unico modelo local de la maquina.
 #
-#   chat    Spark-X2.6 4B Q4_K_M, ctx 131072, KV q8_0 ... ~7.5 GB (GPU entera)
+#   chat    Qwen3.5-9B Q4_K_M, ctx 65536, KV q8_0 ... ~6.9 GB, ~16 tok/s
 #   restart reinicia el servidor (corrige la caida a ~5 tok/s por spill a GTT)
-#   off     lo para (libera la GPU para jugar/streaming)
+#   off     para el servidor (libera la GPU para jugar/streaming)
 #   status  que hay cargado, VRAM y GTT
 #
 # Lo usa el provider `local` de opencode (:8091), el panel de Zed y nini.
 # El servicio `llama-chat` lo declara nixdots (home/default.nix, solo host amd)
 # y arranca solo al iniciar sesion; este script lo maneja a mano cuando hace
-# falta. OJO: ocupa 7.5 de los 8 GB de VRAM, asi que para jugar hay que apagarlo.
+# falta. OJO: ocupa ~6.5 de los 8 GB de VRAM, asi que para jugar hay que apagarlo.
 set -uo pipefail
 
 CHAT_UNIT=llama-chat
 CHAT_PORT=8091
-CHAT_MODEL="$HOME/Dev/models/Spark-X2.6-4B-Q4_K_M.gguf"
+CHAT_MODEL="$HOME/Dev/models/Qwen3.5-9B-Q4_K_M.gguf"
 
 vram_used() {
   for f in /sys/class/drm/card*/device/mem_info_vram_used; do
@@ -44,7 +44,7 @@ chat)
     echo "ya esta corriendo en http://127.0.0.1:$CHAT_PORT/v1"
     exit 0
   fi
-  echo "levantando spark 4B..."
+  echo "levantando qwen 9B..."
   systemctl --user start "$CHAT_UNIT" || { echo "fallo al iniciar $CHAT_UNIT"; exit 1; }
   for _ in $(seq 1 90); do
     curl -sf -m 2 "http://127.0.0.1:$CHAT_PORT/health" >/dev/null 2>&1 && break
@@ -57,7 +57,8 @@ chat)
   echo "listo: http://127.0.0.1:$CHAT_PORT/v1  (VRAM $(vram_human))"
   ;;
 restart)
-  # Sintoma tipico: la generacion cae de ~50 a ~5 tok/s porque el modelo quedo
+  systemctl --user is-active --quiet "$CHAT_UNIT" || { echo "no hay modelo activo (usa: local-ai chat)"; exit 1; }
+  # Sintoma tipico: la generacion cae de ~18 a ~5 tok/s porque el modelo quedo
   # parcialmente en GTT (RAM del sistema) cuando otra app pidio VRAM. Reiniciar
   # reasigna los buffers en VRAM y vuelve a la velocidad normal.
   echo "reiniciando $CHAT_UNIT..."
@@ -74,16 +75,17 @@ restart)
   ;;
 off)
   if systemctl --user is-active --quiet "$CHAT_UNIT"; then
-    echo "parando $CHAT_UNIT..."
-    systemctl --user stop "$CHAT_UNIT"
+    echo "parando el modelo local..."
   else
-    echo "$CHAT_UNIT ya estaba parado."
+    echo "el modelo local ya estaba parado."
   fi
+  systemctl --user stop "$CHAT_UNIT" 2>/dev/null
   echo "VRAM libre: $(vram_human) en uso"
   ;;
 status)
-  printf '%-7s (:%s): ' "chat" "$CHAT_PORT"
-  if systemctl --user is-active --quiet "$CHAT_UNIT"; then
+  unit=$(active_unit)
+  printf '%-7s (:%s): ' "${unit#llama-}" "$CHAT_PORT"
+  if [ -n "$CHAT_UNIT" ]; then
     local_m=$(curl -sf -m 3 "http://127.0.0.1:$CHAT_PORT/v1/models" 2>/dev/null |
       sed -n 's/.*"id":"\([^"]*\)".*/\1/p' | head -1)
     echo "activo (${local_m:-?})"

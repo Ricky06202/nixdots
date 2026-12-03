@@ -1,5 +1,5 @@
 ---
-description: Charla rápida con Spark-X2.6 4B local (GPU completa, sin razonar). Sin herramientas: solo conversar.
+description: Charla rápida con Qwen3.5-9B local (GPU completa, sin razonar). Sin herramientas: solo conversar.
 mode: primary
 model: local/spark-4b
 steps: 3

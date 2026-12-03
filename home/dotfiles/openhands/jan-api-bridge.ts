@@ -2,7 +2,7 @@
 // Loopback-only OpenAI-compatible adapter for the phone PWA (jan-remoto).
 //
 // Antes descubría el puerto/clave aleatorios del worker de Jan y cargaba
-// TwIL/Qwen a demanda. Desde 2026-11-16 el único modelo local es Spark-X2.6 4B,
+// TwIL/Qwen a demanda. Desde 2026-11-16 el único modelo local es Qwen3.5-9B (desde 2026-12-03),
 // servido por llama-server en :8091 (`local-ai chat`), así que esto es un
 // passthrough: mismo endpoint estable (:14040) para el celular, cero acople a
 // Jan.
@@ -11,7 +11,7 @@ const HOST = "127.0.0.1";
 const PORT = Number(process.env.JAN_BRIDGE_PORT ?? 14040);
 const CLIENT_KEY = "jan-local"; // placeholder para un endpoint solo-loopback
 const UPSTREAM = process.env.SPARK_URL ?? "http://127.0.0.1:8091/v1";
-const MODEL_ID = "spark-4b";
+const MODEL_ID = "qwen-9b";
 
 function log(message: string) {
   // Nunca loguear cuerpos de request ni claves.
@@ -42,7 +42,7 @@ Bun.serve({
           signal: AbortSignal.timeout(5_000),
         });
         if (!response.ok) {
-          return json(response.status, { error: { message: "Spark model list failed" } });
+          return json(response.status, { error: { message: "Qwen model list failed" } });
         }
         const body = (await response.json()) as { data?: any[]; [key: string]: unknown };
         body.data = (body.data ?? []).filter((item) => item.id === MODEL_ID);
@@ -50,7 +50,7 @@ Bun.serve({
       } catch (error) {
         log(`model list failed: ${String(error)}`);
         return json(503, {
-          error: { message: "Spark no esta corriendo. Ejecuta 'local-ai chat' en el PC." },
+          error: { message: "Qwen no esta corriendo. Ejecuta 'local-ai chat' en el PC." },
         });
       }
     }
@@ -66,7 +66,7 @@ Bun.serve({
       // El server sirve el GGUF que tenga cargado; el id es informativo.
       body.model = MODEL_ID;
 
-      // Chat de celular: sin bloque de razonamiento. Spark piensa por defecto y
+      // Chat de celular: sin bloque de razonamiento. Qwen piensa por defecto y
       // se come los max_tokens antes de responder (respuesta vacía). Si algún
       // cliente quiere razonar, que lo pida explícito.
       if (!body.chat_template_kwargs) {
@@ -85,7 +85,7 @@ Bun.serve({
         return new Response(response.body, { status: response.status, headers });
       } catch (error) {
         log(`completion failed: ${String(error)}`);
-        return json(502, { error: { message: "Spark request failed" } });
+        return json(502, { error: { message: "Qwen request failed" } });
       }
     }
 
