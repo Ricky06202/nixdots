@@ -3,6 +3,13 @@
     "exa": {
       "type": "http",
       "url": "https://mcp.exa.ai/mcp?tools=web_search_exa"
+    },
+    "imagenes": {
+      "type": "stdio",
+      "command": "/run/current-system/sw/bin/python3",
+      "args": [
+        "/home/ricky/Dev/nixdots/home/dotfiles/vscode/mcp-imagenes.py"
+      ]
     }
   }
 }
