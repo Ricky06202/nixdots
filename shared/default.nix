@@ -600,6 +600,7 @@ in
     wineWow64Packages.stableFull  # wine completo (wow64: 32+64 bits) para ejecutar .exe
     winetricks        # instala complementos de wine (DirectX, VC++, etc.)
     wezterm           # terminal
+    xdg-terminal-exec # Nemo "Abrir terminal" (gsettings default-applications.terminal usa este comando)
     git
     gh                # GitHub CLI (PRs, repos e issues)
     grim              # captura de pantalla (wayland)

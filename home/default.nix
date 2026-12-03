@@ -352,6 +352,36 @@ EOF
     };
   };
 
+  # "Abrir terminal" de Nemo ejecuta el comando de
+  # org.gnome.desktop.default-applications.terminal.exec (xdg-terminal-exec).
+  # xdg-terminal-exec solo considera terminales con X-TerminalArgExec, y el
+  # .desktop de WezTerm no lo declara -> caía en xterm (o fallaba si el
+  # paquete ni estaba instalado). Sobrescribimos el entry con la clave que
+  # espera el estándar y forzamos WezTerm como predeterminado.
+  xdg.desktopEntries."org.wezfurlong.wezterm" = {
+    name = "WezTerm";
+    genericName = "Terminal Emulator";
+    comment = "Wez's Terminal Emulator";
+    exec = "wezterm start --cwd .";
+    icon = "org.wezfurlong.wezterm";
+    terminal = false;
+    categories = [
+      "System"
+      "TerminalEmulator"
+      "Utility"
+    ];
+    settings = {
+      TryExec = "wezterm";
+      StartupWMClass = "org.wezfurlong.wezterm";
+      Keywords = "shell;prompt;command;commandline;cmd;";
+      "X-TerminalArgExec" = "--";
+    };
+  };
+
+  xdg.configFile."xdg-terminals.list".text = ''
+    org.wezfurlong.wezterm.desktop
+  '';
+
   # Acceso directo "Abrir con Wine" para ejecutar .exe con doble clic.
   xdg.desktopEntries.wine = {
     name = "Wine";
@@ -454,14 +484,49 @@ EOF
         exit 1
       fi
 
-      password="$(zenity --password --title="Contraseña del RAR")" || exit 1
-      dest="$(dirname "$archive")/$(basename "$archive" .rar)"
+      # El destino conserva el nombre sin la extensión final (.rar, .RAR, etc.)
+      dest="$(dirname "$archive")/$(basename "''${archive%.*}")"
       mkdir -p "$dest"
 
-      if unrar x -p"$password" "$archive" "$dest/" >/tmp/rar-extract.log 2>&1; then
+      log="$(mktemp)"
+      trap 'rm -f "$log"' EXIT
+
+      # Primero probamos SIN contraseña: la mayoría de RAR no está cifrado.
+      # Antes se pedía clave siempre, y con la clave vacía unrar fallaba.
+      if unrar t -p- "$archive" >"$log" 2>&1; then
+        if unrar x -p- "$archive" "$dest/" >"$log" 2>&1; then
+          zenity --info --text="Extraído en:\n$dest"
+        else
+          zenity --error --text="No se pudo extraer:\n$(tail -n 20 "$log")"
+        fi
+        exit 0
+      fi
+
+      # Si el archivo está dañado o no es un RAR, no tiene sentido pedir clave.
+      if grep -qiE 'is not RAR archive|Cannot open' "$log"; then
+        zenity --error --text="No es un RAR válido:\n$(tail -n 20 "$log")"
+        exit 1
+      fi
+
+      # Está cifrado: pedir la contraseña y reintentar hasta que sea correcta.
+      while :; do
+        if ! password="$(zenity --password --title="Contraseña del RAR")"; then
+          exit 1
+        fi
+        if [ -z "$password" ]; then
+          zenity --error --text="La contraseña no puede estar vacía."
+          continue
+        fi
+        if unrar t -p"$password" "$archive" >"$log" 2>&1; then
+          break
+        fi
+        zenity --error --text="Contraseña incorrecta."
+      done
+
+      if unrar x -p"$password" "$archive" "$dest/" >"$log" 2>&1; then
         zenity --info --text="Extraído en:\n$dest"
       else
-        zenity --error --text="No se pudo extraer:\n$(tail -n 20 /tmp/rar-extract.log)"
+        zenity --error --text="No se pudo extraer:\n$(tail -n 20 "$log")"
       fi
     '';
   };
@@ -470,7 +535,7 @@ EOF
     text = ''
       [Nemo Action]
       Name=Extraer RAR
-      Comment=Extrae un RAR pidiendo la contraseña
+      Comment=Extrae un RAR (contraseña solo si está cifrado)
       Exec=rar-extract %F
       Icon-Name=package-x-generic
       Selection=s
