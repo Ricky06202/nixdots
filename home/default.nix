@@ -751,13 +751,16 @@ EOF
   # timeout"); en ROCm 512/1024 no cuelgan pero solo ganan ~4%, se deja 256; -c es el tope de contexto,
   # -ub el microbatch de prefill, no lo confundas.
   # --jinja activa el template del GGUF y es REQUISITO para el tool calling.
+  # Razonamiento apagado por defecto (2026-12-03): en Copilot, Qwen a veces dejaba
+  # la respuesta solo dentro del bloque de pensamiento. Quien quiera pensar lo
+  # pide por peticion (opencode spark-4b-think, nini) y eso pisa este default.
   systemd.user.services."llama-chat" = lib.mkIf (hostName == "amd") {
     Unit.Description = "llama.cpp con ${chatAlias} (modelo local, GPU completa)";
     Service = {
       Type = "simple";
       # Ruta absoluta (no `%h`): asi el comando se puede probar tal cual con
       # `systemd-run` antes de aplicar el rebuild, sin depender de especificadores.
-      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja --mmproj ${config.home.homeDirectory}/Dev/models/${chatMmproj} --no-mmproj-offload";
+      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja --chat-template-kwargs '{\"enable_thinking\":false}' --mmproj ${config.home.homeDirectory}/Dev/models/${chatMmproj} --no-mmproj-offload";
       # Recupera cualquier salida inesperada; systemctl stop (Caelestia/local-ai off)
       # sigue siendo manual y no provoca un reinicio automático.
       Restart = "always";
@@ -767,6 +770,20 @@ EOF
     # SIN Install/WantedBy: no se habilita al login. `local-ai chat` (o el
     # toggle) lo arranca manualmente y Restart=always lo mantiene vivo mientras
     # este prendido; `local-ai off` lo detiene hasta el proximo arranque manual.
+  };
+
+  # Proxy :8092 -> llama-chat que traduce reasoning_effort a enable_thinking
+  # (home/dotfiles/hypr/llama-think-proxy.py). Copilot apunta aqui y muestra un
+  # selector de nivel: "none" = sin pensar (default), "high" = piensa. Es
+  # liviano (python stdlib) y corre siempre; si llama-chat esta apagado da 502.
+  systemd.user.services."llama-think-proxy" = lib.mkIf (hostName == "amd") {
+    Unit.Description = "Proxy de razonamiento para llama-chat (Copilot)";
+    Service = {
+      ExecStart = "${pkgs.python3}/bin/python3 ${./dotfiles/hypr/llama-think-proxy.py}";
+      Restart = "on-failure";
+      RestartSec = "3s";
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 
   # Servidor web de opencode (UI de escritorio via navegador + PWA del celular).
