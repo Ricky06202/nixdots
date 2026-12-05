@@ -293,11 +293,9 @@ EOF
       "image/gif" = [ "org.gnome.Loupe.desktop" ];
       "image/webp" = [ "org.gnome.Loupe.desktop" ];
       "image/svg+xml" = [ "org.gnome.Loupe.desktop" ];
-      # PDFs → Okular. OJO: org.kde.okular.desktop solo declara el formato de
-      # archivo propio de Okular; la asociación de PDF vive en el .desktop por
-      # mimetype (okularApplication_pdf.desktop, NoDisplay) que además hace que
-      # Okular salga en "Abrir con".
-      "application/pdf" = [ "okularApplication_pdf.desktop" "org.kde.okular.desktop" ];
+      # PdfCraft está instalado como Flatpak de usuario en amd.
+      "application/pdf" = lib.optional (hostName == "amd") "ai.storyteller.pdfcraft.desktop"
+        ++ [ "okularApplication_pdf.desktop" "org.kde.okular.desktop" ];
       # Documentos de oficina → LibreOffice (por familia: writer/calc/impress).
       # OJO: en 26.8 los .desktop se llaman writer/calc/impress.desktop, sin el
       # prefijo "libreoffice-".
