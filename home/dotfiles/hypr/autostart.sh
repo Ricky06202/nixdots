@@ -23,5 +23,5 @@ disown -a
 nohup feishin >/dev/null 2>&1 &
 
 # --- Motrix (gestor de descargas) ----------------------------------------------
-nohup motrix-next >/dev/null 2>&1 &
+nohup motrix >/dev/null 2>&1 &
 disown -a

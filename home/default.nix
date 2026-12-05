@@ -226,6 +226,7 @@ RUSTEOF
     freecad # CAD 3D paramétrico
     yt-dlp # descarga de YouTube (y 1000 sitios más); el wrapper `ytdl` de .zshrc lo endulza
     jellyfin-desktop # cliente de Jellyfin (ver el servidor desde el PC)
+    motrix # gestor de descargas (HTTP/FTP/torrent/magnet)
     (pkgs.callPackage ../packages/claude-desktop { }) # Claude Desktop oficial (beta Linux, .deb empaquetado)
     # Feishin CON aceleracion GPU a proposito: con --disable-gpu, Electron 43 en
     # Wayland nunca dispara ready-to-show y la ventana no aparece al iniciar
@@ -248,6 +249,13 @@ RUSTEOF
       # salían con icono genérico y en el preview no había miniatura. 50 MB
       # cubre capturas 4K/8K sin que Nemo se coma la RAM con archivos absurdos.
       "thumbnail-limit" = lib.hm.gvariant.mkUint64 52428800;
+    };
+
+    # "Abrir en terminal" de Nemo usa este esquema (cinnamon-desktop).
+    # Sin esto cae al default (gnome-terminal), que no está instalado.
+    "org/cinnamon/desktop/applications/terminal" = {
+      exec = "xdg-terminal-exec";
+      exec-arg = "--";
     };
   };
 
@@ -354,8 +362,8 @@ EOF
     };
   };
 
-  # "Abrir terminal" de Nemo ejecuta el comando de
-  # org.gnome.desktop.default-applications.terminal.exec (xdg-terminal-exec).
+  # "Abrir en terminal" de Nemo usa org.cinnamon.desktop.default-applications.terminal
+  # (configurado abajo en dconf.settings) apuntando a xdg-terminal-exec.
   # xdg-terminal-exec solo considera terminales con X-TerminalArgExec, y el
   # .desktop de WezTerm no lo declara -> caía en xterm (o fallaba si el
   # paquete ni estaba instalado). Sobrescribimos el entry con la clave que
@@ -544,6 +552,24 @@ EOF
       Extensions=rar;
       Quote=double
     '';
+  };
+
+  home.file.".local/bin/mount-iso.sh" = {
+    executable = true;
+    source = ./dotfiles/nemo/mount-iso.sh;
+  };
+
+  home.file.".local/share/nemo/actions/mount-iso.nemo_action" = {
+    source = ./dotfiles/nemo/mount-iso.nemo_action;
+  };
+
+  home.file.".local/bin/unmount-iso.sh" = {
+    executable = true;
+    source = ./dotfiles/nemo/unmount-iso.sh;
+  };
+
+  home.file.".local/share/nemo/actions/unmount-iso.nemo_action" = {
+    source = ./dotfiles/nemo/unmount-iso.nemo_action;
   };
 
   # Config de Hyprland (force: sobrescribe los archivos manuales existentes).
