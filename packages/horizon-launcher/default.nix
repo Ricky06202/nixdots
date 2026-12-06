@@ -54,11 +54,12 @@ pkgs.stdenvNoCC.mkDerivation {
 [Desktop Entry]
 Name=Horizon Launcher
 Comment=Horizon launcher (Minecraft)
-Exec=horizon-launcher
+Exec=$out/bin/horizon-launcher
 Icon=applications-games
 Type=Application
 Categories=Game;
 Terminal=false
+StartupWMClass=horizon-launcher
 EOF
     runHook postInstall
   '';
