@@ -15,6 +15,17 @@ let
     vulkan-loader
     wayland
   ];
+
+  # Dependencias para compilar mods nativos desde dentro de Horizon.
+  nativeBuildDeps = with pkgs; [
+    gcc
+    pkg-config
+  ];
+
+  nativeBuildPkgConfig = with pkgs; [
+    alsa-lib.dev
+    udev.dev
+  ];
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "horizon-launcher";
@@ -54,7 +65,9 @@ EOF
 
   postFixup = ''
     wrapProgram $out/bin/horizon-launcher \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs}
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
+      --prefix PATH : ${lib.makeBinPath nativeBuildDeps} \
+      --prefix PKG_CONFIG_PATH : ${lib.makeSearchPathOutput "dev" "lib/pkgconfig" nativeBuildPkgConfig}
   '';
 
   meta = with lib; {
