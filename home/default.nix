@@ -572,6 +572,15 @@ EOF
     source = ./dotfiles/nemo/unmount-iso.nemo_action;
   };
 
+  home.file.".local/bin/copy-path.sh" = {
+    executable = true;
+    source = ./dotfiles/nemo/copy-path.sh;
+  };
+
+  home.file.".local/share/nemo/actions/copy-path.nemo_action" = {
+    source = ./dotfiles/nemo/copy-path.nemo_action;
+  };
+
   # Config de Hyprland (force: sobrescribe los archivos manuales existentes).
   # La cabecera de monitores es POR HOST: en amd los puertos del laptop
   # (HDMI-A-2/eDP-1) no existen y rompen el arranque. El cuerpo de

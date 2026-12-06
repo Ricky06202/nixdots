@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Copiar ruta de esta carpeta
+Comment=Copia al portapapeles la ruta de la carpeta actual
+Exec=copy-path.sh %P
+Icon-Name=edit-copy
+Selection=None
+Extensions=any;
+Quote=double
