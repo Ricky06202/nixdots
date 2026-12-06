@@ -227,6 +227,7 @@ RUSTEOF
     yt-dlp # descarga de YouTube (y 1000 sitios más); el wrapper `ytdl` de .zshrc lo endulza
     jellyfin-desktop # cliente de Jellyfin (ver el servidor desde el PC)
     motrix # gestor de descargas (HTTP/FTP/torrent/magnet)
+    (pkgs.callPackage ../packages/horizon-launcher { }) # Horizon launcher (Minecraft)
     (pkgs.callPackage ../packages/claude-desktop { }) # Claude Desktop oficial (beta Linux, .deb empaquetado)
     # Feishin CON aceleracion GPU a proposito: con --disable-gpu, Electron 43 en
     # Wayland nunca dispara ready-to-show y la ventana no aparece al iniciar
