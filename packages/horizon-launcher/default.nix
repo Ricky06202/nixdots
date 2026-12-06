@@ -37,6 +37,18 @@ pkgs.stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
     install -Dm755 horizon-launcher "$out/bin/horizon-launcher"
+
+    mkdir -p "$out/share/applications"
+    cat > "$out/share/applications/horizon-launcher.desktop" <<EOF
+[Desktop Entry]
+Name=Horizon Launcher
+Comment=Horizon launcher (Minecraft)
+Exec=horizon-launcher
+Icon=applications-games
+Type=Application
+Categories=Game;
+Terminal=false
+EOF
     runHook postInstall
   '';
 
