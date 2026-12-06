@@ -22,5 +22,8 @@ restore() {
 trap restore EXIT INT TERM HUP
 
 setxkbmap -layout us >/dev/null 2>&1 || true
+# Algunos juegos/Proton resetean el keymap al arrancar; reaplicar un poco después.
+(sleep 4 && setxkbmap -layout us >/dev/null 2>&1) &
+(sleep 10 && setxkbmap -layout us >/dev/null 2>&1) &
 
 "$@"
