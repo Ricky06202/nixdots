@@ -356,6 +356,14 @@ in
     policies = {
       DisablePocket = true;
       DisableTelemetry = true;
+      # WebGPU: LibreWolf lo apaga por anti-fingerprinting (defaultPref en
+      # mozilla.cfg). Se activa para sitios que lo requieren.
+      Preferences = {
+        "dom.webgpu.enabled" = {
+          Value = true;
+          Status = "default";
+        };
+      };
     };
   };
 
