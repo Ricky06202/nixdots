@@ -18,6 +18,12 @@ in
     # para cuando vuelve a haber 32 GiB. Evita llegar a ENOSPC en btrfs.
     min-free = "17179869184"; # 16 GiB, en bytes
     max-free = "32212254720"; # 32 GiB, en bytes
+    # Descargas mas rapidas desde cache.nixos.org: mas paths en paralelo y
+    # buffer grande (el default de 1 MiB se llena y frena con "download
+    # buffer is full").
+    max-substitution-jobs = 64;   # default 16
+    http-connections = 128;       # default 25
+    download-buffer-size = 268435456; # 256 MiB
   };
 
   # --- Mantenimiento automático (solución permanente a la saturación) ---
