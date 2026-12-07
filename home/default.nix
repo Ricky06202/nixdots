@@ -160,8 +160,8 @@ RUSTEOF
       ls = "ls --color=auto";
       ll = "ls -la";
       nv = "nvim";
-      # update: avanza el lock a lo mas nuevo Y reconstruye el sistema
-      update = "cd /home/ricky/Dev/nixdots && nix flake update && sudo nixos-rebuild switch --flake /home/ricky/Dev/nixdots#${hostName}";
+      # update: avanza el lock, actualiza el deb de ChatGPT (URL /latest) Y reconstruye
+      update = "cd /home/ricky/Dev/nixdots && nix flake update && ./packages/chatgpt-official/update.sh && sudo nixos-rebuild switch --flake /home/ricky/Dev/nixdots#${hostName}";
       # upgrade: solo reconstruye con el lock actual (sin actualizar inputs)
       upgrade = "sudo nixos-rebuild switch --flake /home/ricky/Dev/nixdots#${hostName}";
     };
