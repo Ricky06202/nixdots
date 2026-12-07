@@ -177,7 +177,7 @@ RUSTEOF
       #   ytdl --mp3 <url>              -> solo audio en MP3 (mismo flujo que spotdl)
       #   ytdl --subs <url>             -> ademas descarga subtitulos (es/en)
       # Si YouTube responde "Sign in to confirm you're not a bot", usar
-      # `ytdl --cookies-from-browser librewolf <url>`.
+      # `ytdl --cookies-from-browser firefox <url>`.
       ytdl() {
         local fmt="bv*+ba/b" extra=()
         while [[ "$1" == "--mp3" || "$1" == "--subs" ]]; do
@@ -277,20 +277,20 @@ EOF
   '';
 
   # Aplicaciones predeterminadas: sin esto, xdg-open agarra al primer .desktop
-  # que se registra (VSCode abre carpetas, PrismLauncher los zip, Librewolf las imágenes).
+  # que se registra (VSCode abre carpetas, PrismLauncher los zip, Firefox las imágenes).
   # VS Code es el editor por defecto: el comodin text/* lo elige para TODO texto/código
   # (VS Code solo declara text/plain en su .desktop; sin comodin los .py/.nix/.md
-  # caían en otra app por orden de registro). Las claves exactas (text/html=Librewolf)
+  # caían en otra app por orden de registro). Las claves exactas (text/html=Firefox)
   # ganan al comodin, asi el navegador no se ve afectado.
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
-      # Navegador por defecto → Librewolf (el "principal" del repo). Sin estas
+      # Navegador por defecto → Firefox (el "principal" del repo). Sin estas
       # 3 claves xdg-open agarra el primer .desktop con x-scheme-handler que
       # encuentra en el perfil (antes cayó en chromium por accidente).
-      "x-scheme-handler/http" = [ "librewolf.desktop" ];
-      "x-scheme-handler/https" = [ "librewolf.desktop" ];
-      "text/html" = [ "librewolf.desktop" ];
+      "x-scheme-handler/http" = [ "firefox.desktop" ];
+      "x-scheme-handler/https" = [ "firefox.desktop" ];
+      "text/html" = [ "firefox.desktop" ];
       # Archivos/carpetas
       "inode/directory" = [ "nemo.desktop" ];
       # Texto y código → VS Code (comodin: cubre .py .js .md .nix .toml, etc)

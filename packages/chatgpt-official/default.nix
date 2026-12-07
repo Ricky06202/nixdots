@@ -76,7 +76,7 @@ let
       cp -a usr/share/applications usr/share/pixmaps "$out/share/"
 
       # Keep Codex deep-links and file associations, but leave HTTP(S) with
-      # Librewolf, the user's configured default browser.
+      # Firefox, the user's configured default browser.
       substituteInPlace "$out/share/applications/chatgpt.desktop" \
         --replace-fail "x-scheme-handler/http;" "" \
         --replace-fail "x-scheme-handler/https;" ""

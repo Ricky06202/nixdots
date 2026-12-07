@@ -5,7 +5,7 @@
 
 /run/current-system/sw/libexec/polkit-gnome-authentication-agent-1 &
 xsettingsd &
-librewolf &
+firefox &
 blueman-applet &
 sleep 8
 vesktop &

@@ -333,36 +333,55 @@ in
     };
   };
 
-  # Cierre limpio de LibreWolf: al apagar el sistema, envía SIGTERM y espera
+  # Cierre limpio de Firefox: al apagar el sistema, envía SIGTERM y espera
   # a que se cierre por su cuenta antes de que systemd lo mate con SIGKILL.
-  # Evita el diálogo de "sesión caída" tras apagones normales (aplican igual
-  # que con Brave, es un fork de Firefox con reintentos de estado).
-  systemd.services.graceful-librewolf = {
-    description = "Cierra LibreWolf limpiamente antes de apagar";
+  # Evita el diálogo de "sesión caída" tras apagones normales.
+  systemd.services.graceful-firefox = {
+    description = "Cierra Firefox limpiamente antes de apagar";
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
       ExecStart = "${pkgs.coreutils}/bin/true";
-      ExecStop = "${pkgs.bash}/bin/bash -c 'pkill -TERM -x librewolf 2>/dev/null; for i in $(seq 1 10); do pgrep -x librewolf >/dev/null 2>&1 || exit 0; sleep 1; done'";
+      ExecStop = "${pkgs.bash}/bin/bash -c 'pkill -TERM -x firefox 2>/dev/null; for i in $(seq 1 10); do pgrep -x firefox >/dev/null 2>&1 || exit 0; sleep 1; done'";
       TimeoutStopSec = 15;
     };
   };
 
-  # LibreWolf: políticas mínimas (viene endurecido/limpio de fábrica y con
-  # uBlock Origin PREINSTALADO — no force_install nada para no duplicar el
-  # mismo GUID). Solo confirmamos telemetría/Pocket off; lo demás ya viene bien.
-  environment.etc."librewolf/policies/policies.json".text = builtins.toJSON {
+  # Firefox "limpio": navegador principal (antes LibreWolf; se dejó porque
+  # había que deshacer su endurecimiento: RFP/canvas, WebGPU). Políticas:
+  # sin telemetría/estudios/patrocinados/recomendaciones y uBlock Origin
+  # instalado (desinstalable). Los datos se migran con Firefox Sync.
+  programs.firefox = {
+    enable = true;
     policies = {
-      DisablePocket = true;
       DisableTelemetry = true;
-      # WebGPU: LibreWolf lo apaga por anti-fingerprinting (defaultPref en
-      # mozilla.cfg). Se activa para sitios que lo requieren.
-      Preferences = {
-        "dom.webgpu.enabled" = {
-          Value = true;
-          Status = "default";
-        };
+      DisableFirefoxStudies = true;
+      DisablePocket = true;
+      DontCheckDefaultBrowser = true;
+      FirefoxHome = {
+        SponsoredTopSites = false;
+        Pocket = false;
+        SponsoredPocket = false;
+      };
+      FirefoxSuggest = {
+        SponsoredSuggestions = false;
+        ImproveSuggest = false;
+      };
+      UserMessaging = {
+        ExtensionRecommendations = false;
+        FeatureRecommendations = false;
+        MoreFromMozilla = false;
+        SkipOnboarding = true;
+      };
+      ExtensionSettings."uBlock0@raymondhill.net" = {
+        installation_mode = "normal_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+      };
+      # WebGPU activado (editable en about:config).
+      Preferences."dom.webgpu.enabled" = {
+        Value = true;
+        Status = "default";
       };
     };
   };
@@ -593,7 +612,6 @@ in
     vulkan-tools       # vulkaninfo: Lutris lo consulta para listar GPUs
     gamescope          # capa de juego: FSR1 universal + FSR3 FG en algunos títulos (útil en amd)
     opencode          # asistente de IA (este)
-    librewolf         # navegador principal (fork de Firefox con uBlock Origin preinstalado + privacidad)
     # ZapZap (Qt WebEngine) sin aceleracion GPU: ahorra VRAM en reposo.
     # ZapZap fusiona QTWEBENGINE_CHROMIUM_FLAGS del entorno con los suyos.
     (symlinkJoin {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # llama-guard — mantiene Qwen 9B rapido solo, sin que Ricky corra nada.
 #
-# Sintoma que corrige: con la PC horas prendida, el escritorio (LibreWolf,
+# Sintoma que corrige: con la PC horas prendida, el escritorio (Firefox,
 # Bitwarden, QtWebEngine...) empuja parte de los buffers del modelo a GTT (RAM
 # del sistema) y la generacion cae de ~18 a ~5 tok/s. Reiniciar el servicio
 # reasigna todo a VRAM; medido en Spark: 5.5 -> 50.8 tok/s.
