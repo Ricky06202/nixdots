@@ -590,7 +590,16 @@ in
     # ZapZap fusiona QTWEBENGINE_CHROMIUM_FLAGS del entorno con los suyos.
     (symlinkJoin {
       name = "zapzap-nogpu";
-      paths = [ zapzap ];
+      # Parche: ZapZap se muteaba solo (mute interno persistente, no PipeWire).
+      # Se fuerza audio siempre activo y se quita "mute" del menu de bandeja.
+      paths = [ (zapzap.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace zapzap/app/main_window_controller.py \
+            --replace-fail "muted = bool(muted)" "muted = False"
+          substituteInPlace zapzap/features/tray/sys_tray_manager.py \
+            --replace-fail 'tray_menu.addAction(self._actions["mute"])' 'pass'
+        '';
+      })) ];
       nativeBuildInputs = [ makeWrapper ];
       postBuild = ''
         wrapProgram $out/bin/zapzap --set QTWEBENGINE_CHROMIUM_FLAGS "--disable-gpu"
