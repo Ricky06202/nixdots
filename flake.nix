@@ -143,12 +143,22 @@
               root=$out/share/caelestia-shell
               install -Dm644 ${./home/dotfiles/caelestia/AiToggle.qml} \
                 "$root/modules/bar/components/AiToggle.qml"
+              # Botón "Actualizar sistema" (+ popout con el log en vivo y el
+              # singleton SysUpdate que comparten). Ver home/dotfiles/caelestia/.
+              install -Dm644 ${./home/dotfiles/caelestia/UpdateButton.qml} \
+                "$root/modules/bar/components/UpdateButton.qml"
+              install -Dm644 ${./home/dotfiles/caelestia/UpdatePopout.qml} \
+                "$root/modules/bar/popouts/UpdatePopout.qml"
+              install -Dm644 ${./home/dotfiles/caelestia/AiPopout.qml} \
+                "$root/modules/bar/popouts/AiPopout.qml"
+              install -Dm644 ${./home/dotfiles/caelestia/SysUpdate.qml} \
+                "$root/services/SysUpdate.qml"
               f="$root/modules/bar/components/StatusIcons.qml"
               # La lista de elementos cambió de nombre entre versiones
               # (`statusIcons.values` vs `.elements`): sed acepta las dos y el
               # grep de control hace fallar el build si ninguna matchea.
               sed -i -E \
-                's/values: root\.Config\.bar\.statusIcons\.(values|elements)\.filter\(e => e\.enabled\)/values: [{ id: "ai", enabled: true }].concat(root.Config.bar.statusIcons.\1.filter(e => e.enabled))/' \
+                's/values: root\.Config\.bar\.statusIcons\.(values|elements)\.filter\(e => e\.enabled\)/values: [{ id: "ai", enabled: true }, { id: "update", enabled: true }].concat(root.Config.bar.statusIcons.\1.filter(e => e.enabled))/' \
                 "$f"
               grep -q 'id: "ai"' "$f" || {
                 echo "AiToggle: no encontre la linea de valores en StatusIcons.qml" >&2
@@ -162,11 +172,34 @@
                     }
                 }
                 DelegateChoice {
+                    roleValue: "update"
+                    delegate: EntryWrapper {
+                        UpdateButton {
+                            colour: root.colour
+                        }
+                    }
+                }
+                DelegateChoice {
                     roleValue: "network"'
               grep -q 'roleValue: "ai"' "$f" || {
                 echo "AiToggle: no pude insertar el DelegateChoice ai" >&2
                 exit 1
               }
+              # Popout "update": al pasar el mouse sobre el ícono, la barra abre
+              # el Popout cuyo name coincide con el id del elemento. Se cuelga
+              # antes del cierre del Popout lockstatus (su `}` cierra el nuestro).
+              substituteInPlace "$root/modules/bar/popouts/Content.qml" \
+                --replace-fail '            sourceComponent: LockStatus {}' '            sourceComponent: LockStatus {}
+        }
+
+        Popout {
+            name: "update"
+            sourceComponent: UpdatePopout {}
+        }
+
+        Popout {
+            name: "ai"
+            sourceComponent: AiPopout {}'
             '';
           });
 

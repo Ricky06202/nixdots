@@ -871,6 +871,37 @@ EOF
     force = true;
   };
 
+  # Update del sistema para el botón de la barra de Caelestia (UpdateButton.qml):
+  # mismo flujo que el alias `update`, con estado/log en ~/.cache/sys-update.
+  home.file.".local/bin/sys-update" = {
+    text = builtins.replaceStrings [ "@host@" ] [ hostName ]
+      (builtins.readFile ./dotfiles/hypr/sys-update.sh);
+    executable = true;
+    force = true;
+  };
+
+  # El botón lo arranca con `systemctl --user start --no-block sys-update` y el
+  # timer lo corre solo a los 3 min de iniciar sesión (= al prender la PC).
+  # keep-old: el propio rebuild activa home-manager; sin esto sd-switch podría
+  # reiniciar la unidad y matar el nixos-rebuild que corre dentro.
+  systemd.user.services.sys-update = {
+    Unit = {
+      Description = "Actualiza el sistema (flake update + rebuild)";
+      X-SwitchMethod = "keep-old";
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${config.home.homeDirectory}/.local/bin/sys-update";
+      TimeoutStartSec = "infinity";
+    };
+  };
+
+  systemd.user.timers.sys-update = {
+    Unit.Description = "Update automático al iniciar sesión";
+    Timer.OnStartupSec = "3min";
+    Install.WantedBy = [ "timers.target" ];
+  };
+
   home.file.".local/share/applications/ia-local.desktop" = lib.mkIf (hostName == "amd") {
     source = ./dotfiles/desktop/ia-local.desktop;
     force = true;

@@ -486,6 +486,18 @@ in
     ];
   };
 
+  # Botón "Actualizar" de Caelestia (~/.local/bin/sys-update): el rebuild corre
+  # en segundo plano sin terminal, así que nixos-rebuild va sin contraseña.
+  # Ojo: quien tenga la sesión de ricky puede hacer rebuild (= root) sin clave.
+  # El script usa esta ruta exacta; sudo solo matchea ese comando.
+  security.sudo.extraRules = [{
+    users = [ "ricky" ];
+    commands = [{
+      command = "/run/current-system/sw/bin/nixos-rebuild";
+      options = [ "NOPASSWD" ];
+    }];
+  }];
+
   # Shells válidas para el usuario (zsh es la default)
   environment.shells = [ pkgs.zsh ];
   programs.zsh.enable = true; # zsh como shell del sistema (login/terminals)
