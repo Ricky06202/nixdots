@@ -284,7 +284,12 @@ EOF
   # ganan al comodin, asi el navegador no se ve afectado.
   xdg.mimeApps = {
     enable = true;
-    defaultApplications = {
+    defaultApplications = let
+      # En amd, documentos → suite ArtCraft (Flatpak de usuario); LibreOffice
+      # queda de respaldo en los hosts que lo instalan.
+      craft = app: lo:
+        lib.optional (hostName == "amd") "ai.storyteller.${app}.desktop" ++ [ lo ];
+    in {
       # Navegador por defecto → Firefox (el "principal" del repo). Sin estas
       # 3 claves xdg-open agarra el primer .desktop con x-scheme-handler que
       # encuentra en el perfil (antes cayó en chromium por accidente).
@@ -305,19 +310,19 @@ EOF
       # PdfCraft está instalado como Flatpak de usuario en amd.
       "application/pdf" = lib.optional (hostName == "amd") "ai.storyteller.pdfcraft.desktop"
         ++ [ "okularApplication_pdf.desktop" "org.kde.okular.desktop" ];
-      # Documentos de oficina → LibreOffice (por familia: writer/calc/impress).
+      # Documentos de oficina → ArtCraft en amd, si no LibreOffice (writer/calc/impress).
       # OJO: en 26.8 los .desktop se llaman writer/calc/impress.desktop, sin el
       # prefijo "libreoffice-".
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [ "writer.desktop" ];
-      "application/msword" = [ "writer.desktop" ];
-      "application/rtf" = [ "writer.desktop" ];
-      "application/vnd.oasis.opendocument.text" = [ "writer.desktop" ];
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" = [ "calc.desktop" ];
-      "application/vnd.ms-excel" = [ "calc.desktop" ];
-      "application/vnd.oasis.opendocument.spreadsheet" = [ "calc.desktop" ];
-      "text/csv" = [ "calc.desktop" ];
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [ "impress.desktop" ];
-      "application/vnd.ms-powerpoint" = [ "impress.desktop" ];
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = craft "wordcraft" "writer.desktop";
+      "application/msword" = craft "wordcraft" "writer.desktop";
+      "application/rtf" = craft "wordcraft" "writer.desktop";
+      "application/vnd.oasis.opendocument.text" = craft "wordcraft" "writer.desktop";
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" = craft "gridcraft" "calc.desktop";
+      "application/vnd.ms-excel" = craft "gridcraft" "calc.desktop";
+      "application/vnd.oasis.opendocument.spreadsheet" = craft "gridcraft" "calc.desktop";
+      "text/csv" = craft "gridcraft" "calc.desktop";
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation" = craft "deckcraft" "impress.desktop";
+      "application/vnd.ms-powerpoint" = craft "deckcraft" "impress.desktop";
       "application/vnd.oasis.opendocument.presentation" = [ "impress.desktop" ];
       # Modelos 3D → F3D. Los .desktop "plugin" son los que declaran MimeType
       # (el f3d.desktop pelado no trae ninguno); el plugin importa el formato:

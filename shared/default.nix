@@ -681,9 +681,9 @@ in
     # (cbz/cbr), djvu, dvi, ps/eps, tiff y xps. Okular no aporta thumbnailer
     # de freedesktop, así que sin evince se perderían esas miniaturas.
     evince
-    # Documentos: LibreOffice (docx/xlsx/pptx/odt/ods/odp, csv…). Pesado, pero
-    # es lo único que abre todo sin peleas.
-    libreoffice
+    # LibreOffice ya no es compartido: en amd se usa la suite ArtCraft
+    # (WordCraft/GridCraft/DeckCraft, Flatpak). Va en hosts/{laptop,omen}.
+    # nemo-preview lo sigue usando headless (referencia directa, sin menú).
     # PDFs → Okular (anotaciones, formularios, firmas, render por página).
     kdePackages.okular
     nemo-with-extensions  # gestor de archivos principal (con extensiones GVFS: network, MTP, etc.)

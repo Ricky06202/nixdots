@@ -59,6 +59,7 @@
   # Compatible con `watch -n 2 calor`. RPM reales solo en modo automático
   # (el tacómetro calla en manual); en manual se muestra duty % + estimación.
   environment.systemPackages = [
+    pkgs.libreoffice # documentos (en amd se usa la suite ArtCraft)
     (pkgs.writeShellScriptBin "calor" ''
       Z=$(grep -l x86_pkg_temp /sys/class/thermal/thermal_zone*/type 2>/dev/null | head -1 | sed 's|/type||')
       T=$(( $(cat "$Z/temp" 2>/dev/null || echo 0) / 1000 ))
