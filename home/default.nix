@@ -1,19 +1,21 @@
 { config, pkgs, lib, hostName ? "laptop", cliAw, ... }:
 
 let
-  # Modelo local (host amd): Qwen3.5-9B Q4_K_M, unico modelo (decision
-  # 2026-12-03). Hibrido DeltaNet (solo 8/32 capas con KV); corre en ROCm
+  # Modelo local (host amd): Qwen3.5-2B Q8_0 a prueba desde 2026-12-08 (antes
+  # Qwen3.5-9B Q4_K_M, unico modelo desde 2026-12-03; su GGUF sigue en
+  # ~/Dev/models para volver). Alias se deja qwen-9b para no romper clientes.
+  # Notas del 9B: Hibrido DeltaNet (solo 8/32 capas con KV); corre en ROCm
   # (gfx1102): ~38 tok/s y ~1000 t/s de prefill, ctx 65536 con VRAM ~7.5 GB.
   # En Vulkan las capas DeltaNet iban lentas (16 tok/s, 209 t/s de prefill). Spark (58 tok/s) se
   # reemplazo por preferir un solo modelo mas capaz; Qwen3.5-4B midio ~21 tok/s,
   # casi igual, por eso el 9B. Cambiar aqui para probar otro GGUF (debe existir
   # en ~/Dev/models) y aplicar rebuild.
   # Se borraron gemma-3-4b-it, granite-4.1-3b y Qwen3-Coder 30B (MoE a 20 tok/s).
-  chatModel = "Qwen3.5-9B-Q4_K_M.gguf";
+  chatModel = "Qwen3.5-2B-Q8_0.gguf";
   chatAlias = "qwen-9b";
   # Vision: proyector multimodal en CPU (--no-mmproj-offload), 0 VRAM extra.
   # Medido: imagen 1080p ~36 s (≈2056 tokens), 512px ~2.3 s.
-  chatMmproj = "Qwen3.5-9B-mmproj-F16.gguf";
+  chatMmproj = "Qwen3.5-2B-mmproj-F16.gguf";
 in
 {
   # Caelestia: usar ~/Imágenes/wallpapers como carpeta de fondos
@@ -217,6 +219,7 @@ RUSTEOF
 
   # Paquetes del shell
   home.packages = with pkgs; [
+    voxtype # dictado por voz (ver servicio voxtype)
     cliAw # CLI de Caelestia (colores/material-you/wallpapers) para scripts externos
     zoxide
     fzf
@@ -845,6 +848,25 @@ EOF
     Install.WantedBy = [ "default.target" ];
   };
 
+  # Dictado por voz local (voxtype + whisper): SUPER+D graba/transcribe y
+  # escribe en la ventana enfocada (Hermes, VS Code...). Config en
+  # home/dotfiles/voxtype/config.toml; el modelo whisper se baja aparte con
+  # `voxtype setup --download --model small`.
+  xdg.configFile."voxtype/config.toml".source = ./dotfiles/voxtype/config.toml;
+  systemd.user.services."voxtype" = {
+    Unit = {
+      Description = "voxtype: dictado por voz (whisper local)";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.voxtype}/bin/voxtype daemon";
+      Restart = "on-failure";
+      RestartSec = "3s";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   # Servidor web de opencode (UI de escritorio via navegador + PWA del celular).
   # Corre siempre para que el celular tenga el agente apenas prende la PC; el
   # puerto es fijo porque Tailscale Serve apunta a 127.0.0.1:4096. La password
@@ -862,7 +884,7 @@ EOF
     };
   };
 
-  # Toggle de la IA local: un toque prende/apaga Qwen 9B y avisa por notificacion.
+  # Toggle de la IA local: un toque prende/apaga Qwen local y avisa por notificacion.
   # Se usa desde el lanzador de Caelestia (entrada .desktop), el botón de la barra
   # o a mano. SUPER+I queda reservado al bloqueo de pantalla.
   home.file.".local/bin/ia-toggle" = lib.mkIf (hostName == "amd") {

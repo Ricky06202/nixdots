@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # local-ai chat|restart|off|status — maneja el unico modelo local de la maquina.
 #
-#   chat    Qwen3.5-9B Q4_K_M, ctx 65536, KV q8_0 ... ~7.5 GB, ~38 tok/s (ROCm)
+#   chat    Qwen3.5-2B Q8_0 (antes 9B Q4_K_M: ~7.5 GB, ~38 tok/s), ctx 65536, KV q8_0 (ROCm)
 #   restart reinicia el servidor (corrige la caida a ~5 tok/s por spill a GTT)
 #   off     para el servidor (libera la GPU para jugar/streaming)
 #   status  que hay cargado, VRAM y GTT
@@ -14,7 +14,7 @@ set -uo pipefail
 
 CHAT_UNIT=llama-chat
 CHAT_PORT=8091
-CHAT_MODEL="$HOME/Dev/models/Qwen3.5-9B-Q4_K_M.gguf"
+CHAT_MODEL="$HOME/Dev/models/Qwen3.5-2B-Q8_0.gguf"
 
 vram_used() {
   for f in /sys/class/drm/card*/device/mem_info_vram_used; do
@@ -44,7 +44,7 @@ chat)
     echo "ya esta corriendo en http://127.0.0.1:$CHAT_PORT/v1"
     exit 0
   fi
-  echo "levantando qwen 9B..."
+  echo "levantando qwen local..."
   systemctl --user start "$CHAT_UNIT" || { echo "fallo al iniciar $CHAT_UNIT"; exit 1; }
   for _ in $(seq 1 90); do
     curl -sf -m 2 "http://127.0.0.1:$CHAT_PORT/health" >/dev/null 2>&1 && break

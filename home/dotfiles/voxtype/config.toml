@@ -1,0 +1,29 @@
+# Dictado por voz (voxtype + whisper.cpp, local y offline).
+# Atajo: SUPER+D en Hyprland (`voxtype record toggle`): un toque empieza a
+# grabar, otro toque transcribe y escribe el texto en la ventana enfocada
+# (Hermes en la terminal, VS Code, lo que sea). El hotkey evdev propio queda
+# apagado: lo maneja el compositor.
+# Modelo: `voxtype setup --download --model small` (multilingue, ~466 MB, CPU).
+
+[hotkey]
+enabled = false
+
+[audio]
+device = "default"
+sample_rate = 16000
+max_duration_secs = 120
+
+[whisper]
+model = "small"
+language = "es"
+translate = false
+on_demand_loading = false
+
+[output]
+mode = "type"
+fallback_to_clipboard = true
+
+[output.notification]
+on_recording_start = true
+on_recording_stop = false
+on_transcription = false

@@ -153,6 +153,8 @@ end
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("wezterm"))
 bind_physical(mainMod, "E", hl.dsp.exec_cmd("nemo"))
 bind_physical(mainMod, "Q", hl.dsp.window.close())
+-- Dictado por voz (voxtype): toque = grabar, otro toque = transcribir y escribir.
+bind_physical(mainMod, "D", hl.dsp.exec_cmd("voxtype record toggle"))
 -- ===== FULLSCREEN (percepcion por niveles) =====
 -- Boton de la app -> IN-PLACE determinista (internal=0 client=2): la ventana se
 --                    queda en su hueco del layout y la app cree que esta a
