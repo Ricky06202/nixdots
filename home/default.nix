@@ -2,8 +2,8 @@
 
 let
   # Modelo local (host amd): Qwen3.5-2B Q8_0 a prueba desde 2026-12-08 (antes
-  # Qwen3.5-9B Q4_K_M, unico modelo desde 2026-12-03; su GGUF sigue en
-  # ~/Dev/models para volver). Alias qwen-2b (renombrado en todos los clientes).
+  # Qwen3.5-9B Q4_K_M, unico modelo desde 2026-12-03; borrado el 2026-12-08 junto con
+  # los demas GGUF de ~/Dev/models). Alias qwen-2b (renombrado en todos los clientes).
   # Medido 2026-12-08 (ROCm): ~88 tok/s de generacion, VRAM ~3.9 GB total.
   # Notas del 9B: Hibrido DeltaNet (solo 8/32 capas con KV); corre en ROCm
   # (gfx1102): ~38 tok/s y ~1000 t/s de prefill, ctx 65536 con VRAM ~7.5 GB.
