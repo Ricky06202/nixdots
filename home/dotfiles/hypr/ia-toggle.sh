@@ -2,7 +2,7 @@
 # ia-toggle — prende/apaga el modelo local (Qwen 2B) de un solo toque.
 # Pensado para el lanzador de Caelestia, un atajo de Hyprland o un .desktop.
 #
-# Contexto: Qwen 2B ocupa ~3.9 de los 8 GB de VRAM (el 9B ~6.5). Con la IA prendida los juegos
+# Contexto: Qwen 2B ocupa ~6.7 de los 8 GB (256k de contexto + vision) de VRAM (el 9B ~6.5). Con la IA prendida los juegos
 # van mal; con la IA apagada opencode/nini/el celular no tienen
 # modelo. Esto cambia entre los dos estados y avisa con una notificacion.
 set -uo pipefail

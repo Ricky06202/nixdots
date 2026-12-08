@@ -35,7 +35,7 @@
         "thinking": true,
         "supportsReasoningEffort": ["none", "high"],
         "reasoningEffortFormat": "chat-completions",
-        "maxInputTokens": 126976,
+        "maxInputTokens": 253952,
         "maxOutputTokens": 8192
       }
     ]

@@ -14,8 +14,8 @@ let
   # Se borraron gemma-3-4b-it, granite-4.1-3b y Qwen3-Coder 30B (MoE a 20 tok/s).
   chatModel = "Qwen3.5-2B-Q8_0.gguf";
   chatAlias = "qwen-2b";
-  # Vision: proyector multimodal en CPU (--no-mmproj-offload), 0 VRAM extra.
-  # Medido: imagen 1080p ~36 s (≈2056 tokens), 512px ~2.3 s.
+  # Vision: proyector multimodal en GPU (+0.6 GB VRAM): imagen 1080p ~4 s.
+  # (Con el 9B iba en CPU con --no-mmproj-offload: ~36 s por imagen.)
   chatMmproj = "Qwen3.5-2B-mmproj-F16.gguf";
 in
 {
@@ -802,6 +802,11 @@ EOF
   # Decision del usuario (2026-11-17): el modelo arranca APAGADO. Se prende a
   # mano con `local-ai chat` o el toggle de Caelestia (`ia-toggle`), y se apaga
   # con `local-ai off`. Asi la GPU queda libre para jugar/streaming por defecto.
+  # Qwen3.5-2B Q8_0 (2026-12-08): ctx 262144 (su nativo; solo 6/24 capas con KV,
+  # ~6 KB/token en q8_0) y vision en GPU. Medido con escritorio + voxtype:
+  # ~6.7 de 8 GB de VRAM; tg 87 tok/s (71 con 70k de prompt), pp ~2600 t/s,
+  # imagen 1080p ~4 s (28 s con el mmproj en CPU). -ub 1024 no gana nada.
+  # Notas del 9B (historicas):
   # Coste si esta prendido: ~7.5-7.7 de los 8 GB de VRAM tomados (ROCm).
   # Backend ROCm solo para gfx1102 (decision 2026-12-03): pp ~1023 t/s y tg
   # ~38 tok/s contra 209/16 en Vulkan; usa ~560 MB mas de VRAM, margen ~500 MB.
@@ -823,7 +828,7 @@ EOF
       Type = "simple";
       # Ruta absoluta (no `%h`): asi el comando se puede probar tal cual con
       # `systemd-run` antes de aplicar el rebuild, sin depender de especificadores.
-      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja --chat-template-kwargs '{\"enable_thinking\":false}' --mmproj ${config.home.homeDirectory}/Dev/models/${chatMmproj} --no-mmproj-offload";
+      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 262144 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja --chat-template-kwargs '{\"enable_thinking\":false}' --mmproj ${config.home.homeDirectory}/Dev/models/${chatMmproj}";
       # Recupera cualquier salida inesperada; systemctl stop (Caelestia/local-ai off)
       # sigue siendo manual y no provoca un reinicio automático.
       Restart = "always";
