@@ -220,7 +220,7 @@ RUSTEOF
 
   # Paquetes del shell
   home.packages = with pkgs; [
-    voxtype # dictado por voz (ver servicio voxtype)
+    (if hostName == "amd" then voxtype-vulkan else voxtype) # dictado por voz (ver servicio voxtype)
     cliAw # CLI de Caelestia (colores/material-you/wallpapers) para scripts externos
     zoxide
     fzf
@@ -861,7 +861,9 @@ EOF
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${pkgs.voxtype}/bin/voxtype daemon";
+      # amd: whisper en la RX 7600 por Vulkan (~0.5 GB VRAM). En CPU tardaba
+      # ~35 s por 2 s de audio; en Vulkan unos pocos segundos.
+      ExecStart = "${if hostName == "amd" then pkgs.voxtype-vulkan else pkgs.voxtype}/bin/voxtype daemon";
       Restart = "on-failure";
       RestartSec = "3s";
     };
