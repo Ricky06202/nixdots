@@ -2,7 +2,7 @@
 // Loopback-only OpenAI-compatible adapter for the phone PWA (jan-remoto).
 //
 // Antes descubría el puerto/clave aleatorios del worker de Jan y cargaba
-// TwIL/Qwen a demanda. Desde 2026-11-16 el único modelo local es Qwen3.5-9B (desde 2026-12-03),
+// TwIL/Qwen a demanda. Desde 2026-11-16 el único modelo local es Qwen3.5-2B (desde 2026-12-08; antes 9B),
 // servido por llama-server en :8091 (`local-ai chat`), así que esto es un
 // passthrough: mismo endpoint estable (:14040) para el celular, cero acople a
 // Jan.
@@ -11,7 +11,7 @@ const HOST = "127.0.0.1";
 const PORT = Number(process.env.JAN_BRIDGE_PORT ?? 14040);
 const CLIENT_KEY = "jan-local"; // placeholder para un endpoint solo-loopback
 const UPSTREAM = process.env.SPARK_URL ?? "http://127.0.0.1:8091/v1";
-const MODEL_ID = "qwen-9b";
+const MODEL_ID = "qwen-2b";
 
 function log(message: string) {
   // Nunca loguear cuerpos de request ni claves.

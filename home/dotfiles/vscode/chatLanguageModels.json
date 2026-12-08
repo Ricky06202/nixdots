@@ -27,8 +27,8 @@
     "apiKey": "sk-local",
     "models": [
       {
-        "id": "qwen-9b",
-        "name": "Qwen3.5 9B (local)",
+        "id": "qwen-2b",
+        "name": "Qwen3.5 2B (local)",
         "url": "http://127.0.0.1:8092/v1/chat/completions",
         "toolCalling": true,
         "vision": true,

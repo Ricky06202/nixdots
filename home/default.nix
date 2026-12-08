@@ -3,7 +3,7 @@
 let
   # Modelo local (host amd): Qwen3.5-2B Q8_0 a prueba desde 2026-12-08 (antes
   # Qwen3.5-9B Q4_K_M, unico modelo desde 2026-12-03; su GGUF sigue en
-  # ~/Dev/models para volver). Alias se deja qwen-9b para no romper clientes.
+  # ~/Dev/models para volver). Alias qwen-2b (renombrado en todos los clientes).
   # Medido 2026-12-08 (ROCm): ~88 tok/s de generacion, VRAM ~3.9 GB total.
   # Notas del 9B: Hibrido DeltaNet (solo 8/32 capas con KV); corre en ROCm
   # (gfx1102): ~38 tok/s y ~1000 t/s de prefill, ctx 65536 con VRAM ~7.5 GB.
@@ -13,7 +13,7 @@ let
   # en ~/Dev/models) y aplicar rebuild.
   # Se borraron gemma-3-4b-it, granite-4.1-3b y Qwen3-Coder 30B (MoE a 20 tok/s).
   chatModel = "Qwen3.5-2B-Q8_0.gguf";
-  chatAlias = "qwen-9b";
+  chatAlias = "qwen-2b";
   # Vision: proyector multimodal en CPU (--no-mmproj-offload), 0 VRAM extra.
   # Medido: imagen 1080p ~36 s (≈2056 tokens), 512px ~2.3 s.
   chatMmproj = "Qwen3.5-2B-mmproj-F16.gguf";

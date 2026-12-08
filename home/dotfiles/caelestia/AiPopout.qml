@@ -66,7 +66,7 @@ ColumnLayout {
     }
 
     StyledText {
-        text: root.aiOn ? "Qwen 9B en la GPU · opencode, nini y el celular listos" : "GPU libre para juegos y streaming"
+        text: root.aiOn ? "Qwen 2B en la GPU · opencode, nini y el celular listos" : "GPU libre para juegos y streaming"
         color: Colours.palette.m3onSurfaceVariant
     }
 

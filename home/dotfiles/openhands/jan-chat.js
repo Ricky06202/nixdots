@@ -2,7 +2,7 @@ const API = "/jan-api/v1";
 const API_KEY = "jan-local";
 const STORAGE_KEY = "jan-remoto-chat-v1";
 const MODELS = {
-  "qwen-9b": { label: "Qwen 9B · local", temperature: 0.7, top_p: 0.95 },
+  "qwen-2b": { label: "Qwen 2B · local", temperature: 0.7, top_p: 0.95 },
 };
 const SYSTEM_PROMPT = "Eres Qwen, un asistente local. Responde en el idioma del usuario, de forma clara y natural. Esta pantalla es solo para conversar: no afirmes haber ejecutado comandos ni editado archivos. Si recibes una imagen, analízala con atención.";
 const $ = (selector) => document.querySelector(selector);
@@ -103,7 +103,7 @@ function renderHistory() {
     button.append(icon, label);
     button.addEventListener("click", () => {
       activeId = chat.id;
-      modelSelect.value = chat.model in MODELS ? chat.model : "qwen-9b";
+      modelSelect.value = chat.model in MODELS ? chat.model : "qwen-2b";
       render();
       closeSidebar();
     });
@@ -188,7 +188,7 @@ function render() {
   renderHistory();
   const chat = getChat();
   if (!chat) return;
-  modelSelect.value = chat.model in MODELS ? chat.model : "qwen-9b";
+  modelSelect.value = chat.model in MODELS ? chat.model : "qwen-2b";
   welcomeEl.hidden = chat.messages.length > 0;
   messagesEl.replaceChildren();
   const list = document.createElement("div");
@@ -207,7 +207,7 @@ async function checkJan(showMessage = true) {
     const body = await response.json();
     if (!response.ok) throw new Error(body.error?.message || `HTTP ${response.status}`);
     const available = new Set((body.data ?? []).map((model) => model.id));
-    if (!available.has("qwen-9b")) throw new Error("Falta el modelo");
+    if (!available.has("qwen-2b")) throw new Error("Falta el modelo");
     setStatus(true, "Jan local listo");
     return true;
   } catch {
@@ -354,7 +354,7 @@ async function sendMessage() {
     return;
   }
 
-  const model = modelSelect.value in MODELS ? modelSelect.value : "qwen-9b";
+  const model = modelSelect.value in MODELS ? modelSelect.value : "qwen-2b";
   chat.model = model;
   const userMessage = {
     role: "user",
@@ -439,7 +439,7 @@ function createChat() {
   const chat = {
     id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`,
     title: "Nuevo chat",
-    model: modelSelect.value || "qwen-9b",
+    model: modelSelect.value || "qwen-2b",
     updatedAt: Date.now(),
     messages: [],
   };
@@ -454,17 +454,17 @@ function createChat() {
 function selectChat(chatId) {
   activeId = chatId;
   const chat = getChat();
-  if (chat) modelSelect.value = chat.model in MODELS ? chat.model : "qwen-9b";
+  if (chat) modelSelect.value = chat.model in MODELS ? chat.model : "qwen-2b";
   render();
   closeSidebar();
 }
 
 function initialize() {
   if (!chats.length) {
-    chats = [{ id: makeId(), title: "Nuevo chat", model: "qwen-9b", updatedAt: Date.now(), messages: [] }];
+    chats = [{ id: makeId(), title: "Nuevo chat", model: "qwen-2b", updatedAt: Date.now(), messages: [] }];
     activeId = chats[0].id;
   }
-  modelSelect.value = getChat()?.model in MODELS ? getChat().model : "qwen-9b";
+  modelSelect.value = getChat()?.model in MODELS ? getChat().model : "qwen-2b";
   render();
   checkJan(false);
 }

@@ -8,7 +8,7 @@ DEEPSEEK_URL  = "https://api.deepseek.com/chat/completions"
 DEEPSEEK_MODEL = "deepseek-chat"
 SPARK_URL     = "http://127.0.0.1:8091/v1/chat/completions"
 SPARK_MODELS  = "http://127.0.0.1:8091/v1/models"
-SPARK_MODEL   = "qwen-9b"
+SPARK_MODEL   = "qwen-2b"
 THINK_MODE    = False  # Qwen razona por defecto y se come los tokens; --think lo prende
 
 API_KEY = Path.home() / ".config" / "nini" / "api.key"
@@ -806,7 +806,7 @@ def auto_chain(user_text, system_prompt, max_steps=MAX_STEPS):
 HELP_TEXT = f"""{BOLD}nini{RESET} v4 — asistente terminal (Qwen local + DeepSeek respaldo)
 
 {BOLD}Backend (automático):{RESET}
-  - Si el modelo local (llama.cpp :8091) responde -> usa qwen-9b (offline, gratis, sin key)
+  - Si el modelo local (llama.cpp :8091) responde -> usa qwen-2b (offline, gratis, sin key)
     Levantalo con: local-ai chat
   - Si no -> usa DeepSeek (key en {API_KEY.name})
   - Si DeepSeek falla (sin internet) -> cae automatico a Qwen local

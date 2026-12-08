@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mcp-imagenes — MCP (stdio) para buscar y descargar imagenes libres de Openverse.
 
-Pensado para modelos locales chicos (Qwen 9B en Copilot): el modelo nunca toca
+Pensado para modelos locales chicos (Qwen 2B en Copilot): el modelo nunca toca
 URLs. `buscar_imagenes` devuelve una lista numerada y `descargar_imagen` baja la
 elegida por numero, verifica que sea una imagen de verdad (si falla usa la
 miniatura de Openverse) y devuelve la ruta local y la atribucion.

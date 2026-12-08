@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# ia-toggle — prende/apaga el modelo local (Qwen 9B) de un solo toque.
+# ia-toggle — prende/apaga el modelo local (Qwen 2B) de un solo toque.
 # Pensado para el lanzador de Caelestia, un atajo de Hyprland o un .desktop.
 #
-# Contexto: Qwen 9B ocupa ~6.5 de los 8 GB de VRAM. Con la IA prendida los juegos
+# Contexto: Qwen 2B ocupa ~3.9 de los 8 GB de VRAM (el 9B ~6.5). Con la IA prendida los juegos
 # van mal; con la IA apagada opencode/nini/el celular no tienen
 # modelo. Esto cambia entre los dos estados y avisa con una notificacion.
 set -uo pipefail
@@ -22,7 +22,7 @@ if systemctl --user is-active --quiet llama-chat; then
   fi
 else
   if "$HOME/.local/bin/local-ai" chat >/dev/null 2>&1; then
-    notify "IA local encendida" "Qwen 9B cargado en la GPU (opencode, nini y el celular listos)."
+    notify "IA local encendida" "Qwen 2B cargado en la GPU (opencode, nini y el celular listos)."
   else
     notify "No se pudo encender" "Revisa journalctl --user -u llama-chat."
     exit 1

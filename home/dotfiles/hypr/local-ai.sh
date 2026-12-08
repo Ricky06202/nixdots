@@ -9,7 +9,7 @@
 # Lo usa el provider `local` de opencode (:8091), el panel de Zed y nini.
 # El servicio `llama-chat` lo declara nixdots (home/default.nix, solo host amd)
 # y arranca solo al iniciar sesion; este script lo maneja a mano cuando hace
-# falta. OJO: ocupa ~6.5 de los 8 GB de VRAM, asi que para jugar hay que apagarlo.
+# falta. OJO: con el 2B ocupa ~3.9 de los 8 GB de VRAM (el 9B ~6.5); para jugar pesado conviene apagarlo.
 set -uo pipefail
 
 CHAT_UNIT=llama-chat
