@@ -27,15 +27,15 @@
     "apiKey": "sk-local",
     "models": [
       {
-        "id": "qwen-2b",
-        "name": "Qwen3.5 2B (local)",
+        "id": "qwen-4b",
+        "name": "Qwen3.5 4B (local)",
         "url": "http://127.0.0.1:8092/v1/chat/completions",
         "toolCalling": true,
         "vision": true,
         "thinking": true,
         "supportsReasoningEffort": ["none", "high"],
         "reasoningEffortFormat": "chat-completions",
-        "maxInputTokens": 253952,
+        "maxInputTokens": 126976,
         "maxOutputTokens": 8192
       }
     ]

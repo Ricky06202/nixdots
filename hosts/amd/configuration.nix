@@ -126,7 +126,7 @@ in
 
   # App oficial ChatGPT: solo en la PC principal (clausura Nix ~2.7 GiB).
   # Jan YA NO se instala (2026-11-16): era solo chat, no sirve como agente, y su
-  # unico modelo util (TwIL 8B) se borro. El modelo local es Qwen3.5-2B (antes 9B)
+  # unico modelo util (TwIL 8B) se borro. El modelo local es Qwen3.5-4B (antes 9B)
   # servido por llama-server (:8091); la PWA del celular va derecho a ese
   # endpoint via jan-openai-bridge, asi que NO depende de Jan.
   environment.systemPackages = [

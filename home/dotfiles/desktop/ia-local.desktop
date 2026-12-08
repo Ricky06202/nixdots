@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=IA local (encender/apagar)
-Comment=Prende o apaga Qwen3.5-2B en la GPU: apagada deja la VRAM libre para juegos
+Comment=Prende o apaga Qwen3.5-4B en la GPU: apagada deja la VRAM libre para juegos
 Exec=ia-toggle
 Icon=applications-science
 Terminal=false

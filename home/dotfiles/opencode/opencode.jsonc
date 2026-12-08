@@ -4,7 +4,7 @@
     "/home/ricky/.config/opencode/INSTRUCTIONS.md"
   ],
   // Modelo local por defecto; usa local/spark-4b-think para tareas que
-  // necesiten razonamiento. Ambos apuntan al alias qwen-2b de llama.cpp (llaves spark-* se conservan).
+  // necesiten razonamiento. Ambos apuntan al alias qwen-4b de llama.cpp (llaves spark-* se conservan).
   "model": "local/spark-4b",
   // Tareas cortas (titulos de sesion, resumenes): tambien local, $0.
   "small_model": "local/spark-4b",
@@ -25,7 +25,7 @@
       }
     }
   },
-  // llama.cpp sirve Qwen3.5-2B (alias qwen-2b, ctx 262144) en 127.0.0.1:8091. Iniciar con `local-ai chat`.
+  // llama.cpp sirve Qwen3.5-4B (alias qwen-4b, ctx 65536) en 127.0.0.1:8091. Iniciar con `local-ai chat`.
   // El servicio usa -ub 256; no subirlo a 512, puede colgar la GPU durante el prefill.
   "providers": {
     "local": {
@@ -37,8 +37,8 @@
       "models": {
         // Mismo servidor y mismos pesos: solo cambia si razona antes de responder.
         "spark-4b": {
-          "name": "Qwen3.5 2B (rápido, sin pensar)",
-          "modelID": "qwen-2b",
+          "name": "Qwen3.5 4B (rápido, sin pensar)",
+          "modelID": "qwen-4b",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -50,13 +50,13 @@
             "chat_template_kwargs": { "enable_thinking": false }
           },
           "limit": {
-            "context": 262144,
+            "context": 65536,
             "output": 8192
           }
         },
         "spark-4b-think": {
-          "name": "Qwen3.5 2B (razonando)",
-          "modelID": "qwen-2b",
+          "name": "Qwen3.5 4B (razonando)",
+          "modelID": "qwen-4b",
           "capabilities": {
             "tools": true,
             "input": ["text"],
@@ -68,7 +68,7 @@
             "chat_template_kwargs": { "enable_thinking": true, "reasoning_effort": "high" }
           },
           "limit": {
-            "context": 262144,
+            "context": 65536,
             "output": 16384
           }
         }

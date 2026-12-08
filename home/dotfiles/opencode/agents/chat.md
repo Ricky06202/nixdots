@@ -1,5 +1,5 @@
 ---
-description: Charla rápida con Qwen3.5-2B local (GPU completa, sin razonar). Sin herramientas: solo conversar.
+description: Charla rápida con Qwen3.5-4B local (GPU completa, sin razonar). Sin herramientas: solo conversar.
 mode: primary
 model: local/spark-4b
 steps: 3

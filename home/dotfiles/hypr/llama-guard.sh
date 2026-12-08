@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# llama-guard — mantiene Qwen 2B rapido solo, sin que Ricky corra nada.
+# llama-guard — mantiene Qwen 4B rapido solo, sin que Ricky corra nada.
 #
 # Sintoma que corrige: con la PC horas prendida, el escritorio (Firefox,
 # Bitwarden, QtWebEngine...) empuja parte de los buffers del modelo a GTT (RAM
@@ -18,7 +18,7 @@ PORT=8091
 
 # Solo actua si el modelo esta prendido; si no, nada que hacer.
 UNIT=llama-chat
-ALIAS=qwen-2b
+ALIAS=qwen-4b
 # Su velocidad normal es ~38 tok/s (ROCm); con spill a GTT baja a ~5.
 SPEED_MIN="${SPEED_MIN:-20}"
 systemctl --user is-active --quiet "$UNIT" || exit 0

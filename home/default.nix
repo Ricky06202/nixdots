@@ -1,10 +1,14 @@
 { config, pkgs, lib, hostName ? "laptop", cliAw, ... }:
 
 let
-  # Modelo local (host amd): Qwen3.5-2B Q8_0 a prueba desde 2026-12-08 (antes
+  # Modelo local (host amd): Qwen3.5-4B Q6_K desde 2026-12-08 (el 2B Q8_0 fallaba
+  # como agente: 0/4 vs 4/4 del 4B creando src/routes/+page.svelte). Antes del 2B:
   # Qwen3.5-9B Q4_K_M, unico modelo desde 2026-12-03; borrado el 2026-12-08 junto con
-  # los demas GGUF de ~/Dev/models). Alias qwen-2b (renombrado en todos los clientes).
-  # Medido 2026-12-08 (ROCm): ~88 tok/s de generacion, VRAM ~3.9 GB total.
+  # los demas GGUF de ~/Dev/models). Alias qwen-4b (renombrado en todos los clientes).
+  # 4B Q6_K medido 2026-12-08 (ROCm): ~51 tok/s (37 con 70k de prompt), pp ~900 t/s,
+  # ctx 65536 -> ~7.3 de 8 GB con vision en GPU + voxtype. Con 131072 llega a 7.85 GB
+  # y derrama a GTT; con 196608+ no arranca. Q6_K porque en modelos chicos Q4 pierde mas.
+  # (2B Q8_0: ~88 tok/s, ctx 262144 en ~6.7 GB.)
   # Notas del 9B: Hibrido DeltaNet (solo 8/32 capas con KV); corre en ROCm
   # (gfx1102): ~38 tok/s y ~1000 t/s de prefill, ctx 65536 con VRAM ~7.5 GB.
   # En Vulkan las capas DeltaNet iban lentas (16 tok/s, 209 t/s de prefill). Spark (58 tok/s) se
@@ -12,11 +16,11 @@ let
   # casi igual, por eso el 9B. Cambiar aqui para probar otro GGUF (debe existir
   # en ~/Dev/models) y aplicar rebuild.
   # Se borraron gemma-3-4b-it, granite-4.1-3b y Qwen3-Coder 30B (MoE a 20 tok/s).
-  chatModel = "Qwen3.5-2B-Q8_0.gguf";
-  chatAlias = "qwen-2b";
+  chatModel = "Qwen3.5-4B-Q6_K.gguf";
+  chatAlias = "qwen-4b";
   # Vision: proyector multimodal en GPU (+0.6 GB VRAM): imagen 1080p ~4 s.
   # (Con el 9B iba en CPU con --no-mmproj-offload: ~36 s por imagen.)
-  chatMmproj = "Qwen3.5-2B-mmproj-F16.gguf";
+  chatMmproj = "Qwen3.5-4B-mmproj-F16.gguf";
 in
 {
   # Caelestia: usar ~/Imágenes/wallpapers como carpeta de fondos
@@ -802,7 +806,7 @@ EOF
   # Decision del usuario (2026-11-17): el modelo arranca APAGADO. Se prende a
   # mano con `local-ai chat` o el toggle de Caelestia (`ia-toggle`), y se apaga
   # con `local-ai off`. Asi la GPU queda libre para jugar/streaming por defecto.
-  # Qwen3.5-2B Q8_0 (2026-12-08): ctx 262144 (su nativo; solo 6/24 capas con KV,
+  # (Historico) Qwen3.5-2B Q8_0 (2026-12-08): ctx 262144 (su nativo; solo 6/24 capas con KV,
   # ~6 KB/token en q8_0) y vision en GPU. Medido con escritorio + voxtype:
   # ~6.7 de 8 GB de VRAM; tg 87 tok/s (71 con 70k de prompt), pp ~2600 t/s,
   # imagen 1080p ~4 s (28 s con el mmproj en CPU). -ub 1024 no gana nada.
@@ -828,7 +832,7 @@ EOF
       Type = "simple";
       # Ruta absoluta (no `%h`): asi el comando se puede probar tal cual con
       # `systemd-run` antes de aplicar el rebuild, sin depender de especificadores.
-      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 262144 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja --chat-template-kwargs '{\"enable_thinking\":false}' --mmproj ${config.home.homeDirectory}/Dev/models/${chatMmproj}";
+      ExecStart = "${pkgs.llama-cpp.override { rocmSupport = true; vulkanSupport = false; rocmGpuTargets = [ "gfx1102" ]; }}/bin/llama-server -m ${config.home.homeDirectory}/Dev/models/${chatModel} --host 127.0.0.1 --port 8091 -ngl 99 -c 65536 -fa on -ub 256 -ctk q8_0 -ctv q8_0 --no-warmup -np 1 --alias ${chatAlias} --jinja --chat-template-kwargs '{\"enable_thinking\":false}' --mmproj ${config.home.homeDirectory}/Dev/models/${chatMmproj}";
       # Recupera cualquier salida inesperada; systemctl stop (Caelestia/local-ai off)
       # sigue siendo manual y no provoca un reinicio automático.
       Restart = "always";

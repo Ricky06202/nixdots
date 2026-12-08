@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # local-ai chat|restart|off|status — maneja el unico modelo local de la maquina.
 #
-#   chat    Qwen3.5-2B Q8_0 ~88 tok/s, ~6.7 GB con vision en GPU (antes 9B Q4_K_M: ~7.5 GB, ~38 tok/s), ctx 262144, KV q8_0 (ROCm)
+#   chat    Qwen3.5-4B Q6_K ~51 tok/s, ~7.3 GB con vision en GPU, ctx 65536, KV q8_0 (ROCm)
 #   restart reinicia el servidor (corrige la caida a ~5 tok/s por spill a GTT)
 #   off     para el servidor (libera la GPU para jugar/streaming)
 #   status  que hay cargado, VRAM y GTT
@@ -9,12 +9,12 @@
 # Lo usa el provider `local` de opencode (:8091), el panel de Zed y nini.
 # El servicio `llama-chat` lo declara nixdots (home/default.nix, solo host amd)
 # y arranca solo al iniciar sesion; este script lo maneja a mano cuando hace
-# falta. OJO: con el 2B ocupa ~6.7 de los 8 GB de VRAM (el 9B ~6.5); para jugar pesado conviene apagarlo.
+# falta. OJO: con el 4B ocupa ~7.3 de los 8 GB de VRAM; para jugar pesado conviene apagarlo.
 set -uo pipefail
 
 CHAT_UNIT=llama-chat
 CHAT_PORT=8091
-CHAT_MODEL="$HOME/Dev/models/Qwen3.5-2B-Q8_0.gguf"
+CHAT_MODEL="$HOME/Dev/models/Qwen3.5-4B-Q6_K.gguf"
 
 vram_used() {
   for f in /sys/class/drm/card*/device/mem_info_vram_used; do
