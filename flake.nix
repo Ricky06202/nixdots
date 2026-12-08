@@ -153,12 +153,15 @@
                 "$root/modules/bar/popouts/AiPopout.qml"
               install -Dm644 ${./home/dotfiles/caelestia/SysUpdate.qml} \
                 "$root/services/SysUpdate.qml"
+              # Indicador de dictado (voxtype): grabando / transcribiendo.
+              install -Dm644 ${./home/dotfiles/caelestia/VoiceIndicator.qml} \
+                "$root/modules/bar/components/VoiceIndicator.qml"
               f="$root/modules/bar/components/StatusIcons.qml"
               # La lista de elementos cambió de nombre entre versiones
               # (`statusIcons.values` vs `.elements`): sed acepta las dos y el
               # grep de control hace fallar el build si ninguna matchea.
               sed -i -E \
-                's/values: root\.Config\.bar\.statusIcons\.(values|elements)\.filter\(e => e\.enabled\)/values: [{ id: "ai", enabled: true }, { id: "update", enabled: true }].concat(root.Config.bar.statusIcons.\1.filter(e => e.enabled))/' \
+                's/values: root\.Config\.bar\.statusIcons\.(values|elements)\.filter\(e => e\.enabled\)/values: [{ id: "voice", enabled: true }, { id: "ai", enabled: true }, { id: "update", enabled: true }].concat(root.Config.bar.statusIcons.\1.filter(e => e.enabled))/' \
                 "$f"
               grep -q 'id: "ai"' "$f" || {
                 echo "AiToggle: no encontre la linea de valores en StatusIcons.qml" >&2
@@ -175,6 +178,14 @@
                     roleValue: "update"
                     delegate: EntryWrapper {
                         UpdateButton {
+                            colour: root.colour
+                        }
+                    }
+                }
+                DelegateChoice {
+                    roleValue: "voice"
+                    delegate: EntryWrapper {
+                        VoiceIndicator {
                             colour: root.colour
                         }
                     }
