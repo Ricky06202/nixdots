@@ -12,8 +12,26 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 UPSTREAM = ("127.0.0.1", 8091)
-LISTEN = ("127.0.0.1", 8092)
+LISTEN = ("127.0.0.1", int(__import__("os").environ.get("PROXY_PORT", "8092")))
 HOP = {"connection", "keep-alive", "transfer-encoding", "content-length", "host"}
+
+# Ficha oficial de Qwen3.5-2B (huggingface.co/Qwen/Qwen3.5-2B), por
+# (piensa, hay imagen). repetition_penalty 1.0 = default de llama-server.
+_BASE = {"top_k": 20, "min_p": 0.0}
+SAMPLING = {
+    (False, False): {**_BASE, "temperature": 1.0, "top_p": 1.0, "presence_penalty": 2.0},  # texto
+    (False, True): {**_BASE, "temperature": 0.7, "top_p": 0.8, "presence_penalty": 1.5},   # imagenes
+    (True, False): {**_BASE, "temperature": 1.0, "top_p": 0.95, "presence_penalty": 1.5},  # razonando
+    (True, True): {**_BASE, "temperature": 0.6, "top_p": 0.95, "presence_penalty": 0.0},   # razonando + imagen
+}
+
+
+def has_image(data):
+    for m in data.get("messages") or []:
+        c = m.get("content")
+        if isinstance(c, list) and any(isinstance(p, dict) and p.get("type") in ("image_url", "input_image") for p in c):
+            return True
+    return False
 
 
 class Proxy(BaseHTTPRequestHandler):
@@ -34,6 +52,10 @@ class Proxy(BaseHTTPRequestHandler):
                 kw = data.get("chat_template_kwargs") or {}
                 kw.setdefault("enable_thinking", effort not in (None, "none", "minimal"))
                 data["chat_template_kwargs"] = kw
+                # Muestreo recomendado por la ficha de Qwen3.5-2B segun el modo.
+                # Se impone (pisa lo del cliente): Copilot/Hermes mandan valores
+                # genericos que no son los de Qwen.
+                data.update(SAMPLING[(bool(kw["enable_thinking"]), has_image(data))])
                 body = json.dumps(data).encode()
             except ValueError:
                 pass
