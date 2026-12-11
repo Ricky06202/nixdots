@@ -58,6 +58,11 @@ if [ "$rc" -eq 0 ]; then
   } >"$changes.tmp" && mv "$changes.tmp" "$changes"
   n=$(($(wc -l <"$changes") - 1))
 
+  # Limpieza tras cada update OK: dispara nix-gc.service (mismas opciones que
+  # nix.gc en shared/default.nix) en segundo plano; el timer semanal queda de respaldo.
+  step "Lanzando nix-gc"
+  sudo -n /run/current-system/sw/bin/systemctl start --no-block nix-gc.service >>"$log" 2>&1 || true
+
   step "Listo ($n paquetes con versión nueva)"
   echo "ok $(date +%s)" >"$state"
   if [ "$n" -gt 0 ]; then

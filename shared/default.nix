@@ -495,6 +495,10 @@ in
     commands = [{
       command = "/run/current-system/sw/bin/nixos-rebuild";
       options = [ "NOPASSWD" ];
+    } {
+      # sys-update lanza el GC (nix.gc, más arriba) tras cada update exitoso.
+      command = "/run/current-system/sw/bin/systemctl start --no-block nix-gc.service";
+      options = [ "NOPASSWD" ];
     }];
   }];
 
@@ -508,28 +512,8 @@ in
   nixpkgs.config.allowUnfree = true;
 
   # SpotX-Nix overlay: parchea Spotify para bloquear anuncios.
-  # + opencode: la versión sale de nixpkgs (se actualiza con `nix flake update`),
-  # pero el nixpkgs actual compila con bun 1.4.2, que genera un binario roto
-  # (crash 'a.name' en SystemPrompt.environment → "Unexpected server error" con
-  # cualquier modelo). Forzamos bun 1.3.13 (estable) SOLO para el build de
-  # opencode. Quitar este override cuando nixpkgs traiga un bun que no rompa.
   nixpkgs.overlays = [
     spotx-nix.overlays.default
-    (final: prev: {
-      opencode =
-        let
-          bunForBuild = prev.bun.overrideAttrs (_: {
-            version = "1.3.13";
-            src = prev.fetchurl {
-              url = "https://github.com/oven-sh/bun/releases/download/bun-v1.3.13/bun-linux-x64-baseline.zip";
-              hash = "sha256-nYokKSpwaAkCBdqsCloiP19pc29Sh+N7+I07QDHtx1A=";
-            };
-          });
-        in
-          (prev.opencode.override { bun = bunForBuild; }).overrideAttrs (_: {
-            node_modules = prev.opencode.node_modules;
-          });
-    })
     (final: prev:
       let
         lutris-unwrapped = prev.lutris-unwrapped.overrideAttrs (old: {
