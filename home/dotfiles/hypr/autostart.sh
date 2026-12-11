@@ -22,6 +22,10 @@ disown -a
 # Steam no auto-arranca: se abre a mano cuando se juega.
 nohup feishin >/dev/null 2>&1 &
 
+# --- Claude Desktop (Remote Control) ------------------------------------------
+# Arranca al inicio para que Remote Control esté disponible desde otros dispositivos.
+nohup claude-desktop >/dev/null 2>&1 &
+
 # --- Motrix (gestor de descargas) ----------------------------------------------
 nohup motrix >/dev/null 2>&1 &
 disown -a
