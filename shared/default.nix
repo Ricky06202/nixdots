@@ -480,7 +480,7 @@ in
     isNormalUser = true;
     description = "Ricardo A Sanjur G";
     shell = pkgs.zsh; # shell por defecto: zsh (con plugins de home-manager)
-    extraGroups = [ "networkmanager" "wheel" "input" ];
+    extraGroups = [ "networkmanager" "wheel" "input" "video" "render" ];
     packages = with pkgs; [
       #  thunderbird
     ];
@@ -663,7 +663,6 @@ in
     iw                # info/diagnóstico de WiFi (frecuencia, señal, canal)
     blueman           # gestor de bluetooth (applet en bandeja + interfaz)
     nerd-fonts.iosevka-term # fuente Iosevka Term (Nerd Font) para terminal/wofi (también en fonts.packages)
-    blender           # modelado 3D
     vscode            # editor PRINCIPAL (default en mimeApps text/* + $EDITOR + git core.editor)
                       # Copilot NO se usa: VS Code queda solo como editor
     nodejs_24         # Node.js + npm

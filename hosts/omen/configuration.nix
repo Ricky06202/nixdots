@@ -43,6 +43,7 @@
 
   # `calor`: temperatura CPU + GPU en una línea.
   environment.systemPackages = [
+    pkgs.blender # modelado 3D (en amd va la variante ROCm/HIP)
     pkgs.libreoffice # documentos (en amd se usa la suite ArtCraft)
     (pkgs.writeShellScriptBin "calor" ''
       Z=$(grep -l x86_pkg_temp /sys/class/thermal/thermal_zone*/type 2>/dev/null | head -1 | sed 's|/type||')

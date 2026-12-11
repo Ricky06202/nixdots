@@ -130,6 +130,9 @@ in
   # servido por llama-server (:8091); la PWA del celular va derecho a ese
   # endpoint via jan-openai-bridge, asi que NO depende de Jan.
   environment.systemPackages = [
+    # Blender con HIP para Cycles en la RX 7600 (blender-hip se quito de nixpkgs;
+    # pkgsRocm.blender viene de la cache binaria). Grupos video/render en shared.
+    pkgs.pkgsRocm.blender
     (pkgs.callPackage ../../packages/chatgpt-official { inherit pkgs; })
     # opencode-desktop: la app oficial (Electron) de opencode, misma versión que
     # la CLI y mismo config/agentes/provider `local`. Empaqueta el binario de
