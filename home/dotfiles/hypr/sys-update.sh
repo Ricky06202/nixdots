@@ -39,7 +39,8 @@ old=$(readlink -f /run/current-system)
     step "nix flake update" && nix flake update &&
     step "ChatGPT" && ./packages/chatgpt-official/update.sh &&
     step "nixos-rebuild switch ($host)" &&
-    sudo -n /run/current-system/sw/bin/nixos-rebuild switch --flake "$repo#$host"
+    sudo -n /run/current-system/sw/bin/nixos-rebuild switch --flake "$repo#$host" &&
+    step "Flatpak" && flatpak update -y --noninteractive
 ) >>"$log" 2>&1
 rc=$?
 
