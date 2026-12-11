@@ -1,7 +1,7 @@
 { pkgs }:
 
 let
-  version = "26.1201.41126";
+  version = "26.1209.21633";
   inherit (pkgs) lib;
   runtimeLibraries = with pkgs; [
     alsa-lib
@@ -53,7 +53,7 @@ let
       # Exact URL observed on OpenAI's Linux download page; the fixed hash pins
       # the downloaded artifact even though this endpoint is named /latest.
       url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb";
-      hash = "sha256-02rnMWlplgWDMsKwOWHBnnUuXDMBXUJbgGjCX4dpWqY=";
+      hash = "sha256-bHf5FJm0wmSkFL7hFKtpeICoSRyWKVVrwpSD7SFI6os=";
     };
 
     nativeBuildInputs = [ pkgs.dpkg ];
