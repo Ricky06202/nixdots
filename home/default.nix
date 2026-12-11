@@ -1023,4 +1023,23 @@ EOF
 # aquamarine no re-adquiere => CRTC congelada en el framebuffer viejo. Se
 # auto-cura con el unit "amdgpu-resume-heal" de hosts/amd/configuration.nix,
 # asi que aqui no hace falta ninguna pieza extra de suspend/resume.
+
+  # Claude Remote Control: deja esta PC visible en la app Claude del celular
+  # (claude.ai/code) para abrir sesiones nuevas en ~/Dev. Usa el binario del
+  # instalador nativo (~/.local/bin/claude, se autoactualiza).
+  systemd.user.services."claude-remote-control" = {
+    Unit = {
+      Description = "Claude Code Remote Control";
+      After = [ "network-online.target" ];
+      Wants = [ "network-online.target" ];
+    };
+    Service = {
+      WorkingDirectory = "%h/Dev";
+      ExecStart = "%h/.local/bin/claude remote-control --name ${hostName}";
+      Restart = "on-failure";
+      RestartSec = 30;
+      Environment = [ "PATH=/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin:%h/.local/bin" ];
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
 }
