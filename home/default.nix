@@ -555,6 +555,19 @@ EOF
     '';
   };
 
+  home.file.".local/share/nemo/actions/zip-extract.nemo_action" = {
+    text = ''
+      [Nemo Action]
+      Name=Extraer aquí
+      Comment=Extrae el ZIP en la carpeta actual
+      Exec=file-roller --extract-here %F
+      Icon-Name=package-x-generic
+      Selection=s
+      Extensions=zip;
+      Quote=double
+    '';
+  };
+
   home.file.".local/share/nemo/actions/rar-extract.nemo_action" = {
     text = ''
       [Nemo Action]
