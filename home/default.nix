@@ -436,20 +436,6 @@ EOF
     terminal = false;
   };
 
-  # Epic Games Launcher con teclado US (sobrescribe el .desktop del sistema con
-  # el mismo id). Es app Wayland nativa, así que setxkbmap no basta: con
-  # GAME_US_HYPR=1 el wrapper cambia también Hyprland. Colemak vuelve al cerrarlo.
-  xdg.desktopEntries.epic-games-launcher = {
-    name = "Epic Games Launcher";
-    comment = "Epic Games Launcher";
-    exec = "env GAME_US_HYPR=1 ${config.home.homeDirectory}/.config/hypr/game-us.sh epic-games-launcher %u";
-    icon = "EpicGamesLauncher";
-    categories = [ "Game" ];
-    mimeType = [ "x-scheme-handler/com.epicgames.launcher" ];
-    settings.StartupWMClass = "EpicGamesLauncher";
-    terminal = false;
-  };
-
   home.file.".local/bin/proton-run" = {
     executable = true;
     text = ''
