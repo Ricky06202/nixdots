@@ -44,26 +44,33 @@ old=$(readlink -f /run/current-system)
 ) >>"$log" 2>&1
 rc=$?
 
-if [ "$rc" -eq 0 ]; then
-  # Novedades para el popout: paquetes con cambio de versión entre el sistema
-  # anterior y el nuevo. Primera línea "@<epoch>" = cuándo fue este update OK
-  # (el archivo solo se reescribe si salió bien).
-  new=$(readlink -f /run/current-system)
+# Registrar novedades si el sistema realmente cambió (incluso si el switch
+# devolvió error por una unidad fallida, la generación nueva puede estar activa).
+new=$(readlink -f /run/current-system)
+if [ "$old" != "$new" ]; then
   {
     echo "@$(date +%s)"
-    if [ "$old" != "$new" ]; then
-      nix store diff-closures "$old" "$new" 2>/dev/null |
-        sed -E 's/\x1b\[[0-9;]*m//g; s/, [-+]?[0-9.]+ [KMG]iB$//; s/\b([0-9a-f]{7})[0-9a-f]{33}\b/\1/g' |
-        grep '→' || true
-    fi
+    nix store diff-closures "$old" "$new" 2>/dev/null |
+      sed -E 's/\x1b\[[0-9;]*m//g; s/, [-+]?[0-9.]+ [KMG]iB$//; s/\b([0-9a-f]{7})[0-9a-f]{33}\b/\1/g' |
+      grep '→' || true
   } >"$changes.tmp" && mv "$changes.tmp" "$changes"
-  n=$(($(wc -l <"$changes") - 1))
+fi
+n=0
+[ -f "$changes" ] && n=$(($(wc -l <"$changes") - 1))
 
-  # Limpieza tras cada update OK: dispara nix-gc.service (mismas opciones que
-  # nix.gc en shared/default.nix) en segundo plano; el timer semanal queda de respaldo.
-  step "Lanzando nix-gc"
-  sudo -n /run/current-system/sw/bin/systemctl start --no-block nix-gc.service >>"$log" 2>&1 || true
+# Limpieza siempre: conserva solo actual + 1 generación para rollback.
+# Se ejecuta aunque el update falle, para que no se acumulen generaciones/store.
+step "Limpiando generaciones viejas (sistema, dejo actual + 1)"
+sudo -n /run/current-system/sw/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +2 >>"$log" 2>&1 || true
+step "Lanzando nix-gc (sistema)"
+sudo -n /run/current-system/sw/bin/systemctl start --no-block nix-gc.service >>"$log" 2>&1 || true
+# GC de perfiles del usuario (home-manager, nix profile, etc.) no lo cubre el
+# servicio de sistema. Conserva actual + 1.
+step "Limpiando generaciones viejas (usuario)"
+nix-env --delete-generations +2 >>"$log" 2>&1 || true
+nix-collect-garbage >>"$log" 2>&1 & disown || true
 
+if [ "$rc" -eq 0 ]; then
   step "Listo ($n paquetes con versión nueva)"
   echo "ok $(date +%s)" >"$state"
   if [ "$n" -gt 0 ]; then

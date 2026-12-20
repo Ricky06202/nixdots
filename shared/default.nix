@@ -29,12 +29,13 @@ in
   # --- Mantenimiento automático (solución permanente a la saturación) ---
   # Antes se acumularon 45 generaciones y 954 MB de journal hasta que btrfs
   # se quedó sin chunks para metadatos y Nix falló con "No space left" pese a
-  # tener 83 GB libres. Con esto Nix nunca vuelve a acumular generaciones.
+  # tener 83 GB libres. Política agresiva: conservar solo 1 generación vieja
+  # para rollback (actual + 1).
   nix.gc = {
     automatic = true;
     dates = "weekly";
     randomizedDelaySec = "30min";
-    options = "--delete-older-than 14d";
+    options = "--delete-older-than 3d";
   };
 
   # Journal con techo duro: 200 MB y 7 días de retención.
@@ -50,6 +51,8 @@ in
   boot.loader.grub.efiSupport = true;
   boot.loader.grub.efiInstallAsRemovable = true;
   boot.loader.grub.theme = ../home/assets/grub-theme;
+  # Solo actual + 1 generación para rollback (evita acumular generaciones).
+  boot.loader.grub.configurationLimit = 2;
 
   # Firmware redistribuible (necesario para AMD GPU y otros dispositivos)
   hardware.enableRedistributableFirmware = true;
@@ -499,6 +502,10 @@ in
       # sys-update lanza el GC (nix.gc, más arriba) tras cada update exitoso.
       command = "/run/current-system/sw/bin/systemctl start --no-block nix-gc.service";
       options = [ "NOPASSWD" ];
+    } {
+      # sys-update poda generaciones viejas del sistema (conserva actual + 1).
+      command = "/run/current-system/sw/bin/nix-env";
+      options = [ "NOPASSWD" ];
     }];
   }];
 
@@ -640,6 +647,7 @@ in
       '';
     })                # cliente de WhatsApp para Linux
     lutris            # gestor de juegos
+    epic-games-launcher # launcher para Epic Games
     wineWow64Packages.stableFull  # wine completo (wow64: 32+64 bits) para ejecutar .exe
     winetricks        # instala complementos de wine (DirectX, VC++, etc.)
     wezterm           # terminal
