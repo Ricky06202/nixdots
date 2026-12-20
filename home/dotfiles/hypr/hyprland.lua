@@ -140,10 +140,14 @@ local function bind_physical(mods, original, action, opts)
     end)
 end
 
+-- Se intercambian las variantes en vez de usar `switchxkblayout`: muchos juegos
+-- (SDL, etc.) ignoran el grupo activo y siempre leen el grupo 0. Así el layout
+-- elegido siempre queda en el grupo 0 (mismo método que hypr/game-us.sh).
 local function set_kb_layout(layout)
     kbLayout = layout
-    local idx = layout == "colemak" and 0 or 1
-    hl.exec_cmd("hyprctl switchxkblayout all " .. idx)
+    local variant = layout == "colemak" and "colemak_dh," or ",colemak_dh"
+    hl.config({ input = { kb_variant = variant } })
+    hl.exec_cmd("hyprctl switchxkblayout all 0")
 end
 
 local function toggle_kb_layout()
