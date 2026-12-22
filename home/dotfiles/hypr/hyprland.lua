@@ -331,7 +331,7 @@ bind_physical(mainMod .. " + SHIFT", "R", hl.dsp.exec_cmd("hyprctl reload; caele
 -- swapfile de 40G y apaga del todo (luces off). Al prender, el initrd
 -- (systemd-hibernate-resume) restaura la sesion tal cual. Para pausa corta
 -- con despertar instantaneo: `systemctl suspend` por consola o el idle de
--- Caelestia (lock 3min, dpms 5min, suspend-then-hibernate a los 10min).
+-- Caelestia (lock 3min; pantalla nunca se apaga por idle/lock).
 bind_physical(mainMod .. " + CONTROL", "S", hl.dsp.exec_cmd("systemctl hibernate"))
 hl.bind(mainMod .. " + CONTROL + ESCAPE", hl.dsp.exec_cmd("$HOME/.config/hypr/session-action.sh poweroff"))
 bind_physical(mainMod .. " + CONTROL", "R", hl.dsp.exec_cmd("$HOME/.config/hypr/session-action.sh reboot"))
