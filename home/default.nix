@@ -237,6 +237,7 @@ RUSTEOF
     motrix # gestor de descargas (HTTP/FTP/torrent/magnet)
     (pkgs.callPackage ../packages/horizon-launcher { }) # Horizon launcher (Minecraft)
     (pkgs.callPackage ../packages/claude-desktop { }) # Claude Desktop oficial (beta Linux, .deb empaquetado)
+    (pkgs.callPackage ../packages/heroic-beta { }) # Heroic 3.0 beta: Silver Palace (error 108 en el launcher de Epic)
     # Feishin CON aceleracion GPU a proposito: con --disable-gpu, Electron 43 en
     # Wayland nunca dispara ready-to-show y la ventana no aparece al iniciar
     # (habia que abrirlo dos veces). Cuesta ~100 MiB de VRAM en reposo.
@@ -714,6 +715,16 @@ EOF
     executable = true;
     force = true;
   };
+
+  # Proton-CachyOS para Heroic: aparece en Ajustes del juego > Versión de Proton.
+  # Enlace al store (solo lectura): Proton escribe en el prefijo, no en su carpeta.
+  home.file.".config/heroic/tools/proton/proton-cachyos" =
+    let protonCachy = pkgs.callPackage ../packages/proton-cachyos { };
+    in { source = protonCachy; };
+  # DW-Proton: necesario para Duet Night Abyss (anticheat ACE).
+  home.file.".config/heroic/tools/proton/dwproton" =
+    let dwproton = pkgs.callPackage ../packages/dwproton { };
+    in { source = dwproton; };
   home.file.".config/hypr/steam-launcher.sh" = {
     source = ./dotfiles/hypr/steam-launcher.sh;
     executable = true;
