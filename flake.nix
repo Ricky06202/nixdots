@@ -72,6 +72,10 @@
       # wallpaper-pick.sh) sin depender del PATH del wrapper del shell.
       cliAw =
         caelestia-cli-aw.packages.${system}.default.overrideAttrs (old: {
+          # nixpkgs 27.05 añadió pythonMetadataCheckHook: compara pname/version
+          # contra pyproject.toml ("caelestia", version = "1"), pero este fork
+          # usa pname = caelestia-cli y version = hash del commit.
+          dontCheckPythonMetadata = true;
           patchPhase = (old.patchPhase or "") + ''
             substituteInPlace pyproject.toml \
               --replace-fail 'dynamic = ["version"]' 'version = "1"'
