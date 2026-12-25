@@ -9,6 +9,39 @@ let
   # aquí salen el fstab (fileSystems) y los drop-ins systemd (systemd.mounts /
   # systemd.automounts) de abajo, para que no puedan desincronizarse.
   nasShares = [ "Flix" "Familia" ];
+
+  # Cancelar el botón "Actualizar" de Caelestia: el nixos-rebuild corre como
+  # root (sudo) y el usuario no puede matarlo, así que sys-update llama a esto
+  # con sudo al recibir SIGTERM. Mata solo el árbol de `sudo -n nixos-rebuild`
+  # que lanza sys-update; si ya está en switch-to-configuration no toca nada
+  # (cortar la activación a medias puede dejar el sistema inconsistente).
+  sysUpdateCancel = pkgs.writeShellScriptBin "sys-update-cancel" ''
+    set -u
+    PATH=${lib.makeBinPath [ pkgs.procps pkgs.coreutils ]}
+    tree() { local c; for c in $(pgrep -P "$1"); do tree "$c"; done; echo "$1"; }
+    pids=""
+    for p in $(pgrep -f '^sudo -n /run/current-system/sw/bin/nixos-rebuild '); do
+      pids="$pids $(tree "$p")"
+    done
+    [ -z "$pids" ] && exit 0
+    if pgrep -f switch-to-configuration >/dev/null; then
+      echo "El switch ya se está aplicando: lo dejo terminar."
+      exit 2
+    fi
+    echo "Deteniendo nixos-rebuild:$pids"
+    # $pids sin comillas a propósito: lista de PIDs separados por espacio.
+    # shellcheck disable=SC2086
+    kill -TERM $pids 2>/dev/null
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      alive=""
+      for p in $pids; do kill -0 "$p" 2>/dev/null && alive=1; done
+      [ -z "$alive" ] && exit 0
+      sleep 1
+    done
+    # shellcheck disable=SC2086
+    kill -KILL $pids 2>/dev/null
+    exit 0
+  '';
 in
 {
   # Nix con flakes y nix-command habilitados (necesario para home-manager y caelestia)
@@ -506,6 +539,10 @@ in
       # sys-update poda generaciones viejas del sistema (conserva actual + 1).
       command = "/run/current-system/sw/bin/nix-env";
       options = [ "NOPASSWD" ];
+    } {
+      # Clic en el botón mientras actualiza = cancelar (sysUpdateCancel, arriba).
+      command = "/run/current-system/sw/bin/sys-update-cancel";
+      options = [ "NOPASSWD" ];
     }];
   }];
 
@@ -615,6 +652,8 @@ in
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
+    sysUpdateCancel # sudo NOPASSWD, ver security.sudo.extraRules
+
     # Launcher generico para juegos nativos de Lutris en NixOS:
     # Lutris inyecta su propio LD_LIBRARY_PATH (gamemode/runtime) y con esa
     # variable definida el loader de nix-ld ignora sus rutas por defecto,
@@ -851,6 +890,10 @@ in
   };
 
 
+
+  # python3.14-doc no compila (sphinx 9.2: falta tools/static/search_scorer.js).
+  # documentation.doc.enable mete la salida "doc" de todo en system-path.
+  documentation.doc.enable = false;
 
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option

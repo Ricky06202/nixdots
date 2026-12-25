@@ -4,7 +4,7 @@
 #
 # Corre dentro de sys-update.service (home/default.nix): lo arranca el botón o
 # el timer al iniciar sesión, y sigue aunque el shell se reinicie a mitad.
-#   ~/.cache/sys-update/state    -> "running <epoch>" | "ok <epoch>" | "error <epoch> <code>"
+#   ~/.cache/sys-update/state    -> "running <epoch>" | "ok <epoch>" | "error <epoch> <code>" | "cancelled <epoch>"
 #   ~/.cache/sys-update/log      -> salida completa del último update
 #   ~/.cache/sys-update/changes  -> "@<epoch>" + "paquete: vieja → nueva" del último OK
 #
@@ -27,6 +27,20 @@ mkdir -p "$dir"
 echo "running $(date +%s)" >"$state"
 
 step() { printf '\n==> %s\n' "$*" >>"$log"; }
+
+# Clic en el botón mientras corre = `systemctl --user stop sys-update`, que
+# manda SIGTERM a la unidad. El nixos-rebuild es root y sobrevive a eso, así
+# que lo mata sys-update-cancel (sudo NOPASSWD, shared/default.nix).
+cancel() {
+  trap - TERM INT
+  step "Cancelando"
+  sudo -n /run/current-system/sw/bin/sys-update-cancel >>"$log" 2>&1
+  step "Cancelado por el usuario"
+  echo "cancelled $(date +%s)" >"$state"
+  notify-send -a "Sistema" -i system-software-update "Actualización cancelada" "La detuviste desde la barra."
+  exit 0
+}
+trap cancel TERM INT
 
 # Al arrancar (timer) la red puede no estar lista todavía.
 step "Esperando red"

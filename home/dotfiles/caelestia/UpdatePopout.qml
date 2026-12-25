@@ -44,6 +44,8 @@ ColumnLayout {
             return "Sistema al día";
         case "error":
             return `Falló (código ${SysUpdate.code}) ${ago(SysUpdate.now - SysUpdate.since)}`;
+        case "cancelled":
+            return `Cancelado ${ago(SysUpdate.now - SysUpdate.since)}`;
         default:
             return "Sin actualizaciones registradas";
         }

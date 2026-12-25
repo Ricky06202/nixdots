@@ -1,6 +1,7 @@
 // Botón "Actualizar sistema" para la zona de estado de la barra de Caelestia.
 //
 // Clic: corre ~/.local/bin/sys-update (flake update + ChatGPT + nixos-rebuild).
+// Clic mientras gira: lo cancela (salvo si ya está aplicando el switch).
 // Pasar el mouse: abre el popout "update" (UpdatePopout.qml) con el log en vivo.
 //   - atenuado        -> sin actualizar recientemente
 //   - girando         -> actualizando
@@ -27,8 +28,8 @@ Item {
 
     MouseArea {
         anchors.fill: parent
-        cursorShape: SysUpdate.running ? Qt.BusyCursor : Qt.PointingHandCursor
-        onClicked: SysUpdate.start()
+        cursorShape: Qt.PointingHandCursor
+        onClicked: SysUpdate.running ? SysUpdate.stop() : SysUpdate.start()
     }
 
     MaterialIcon {

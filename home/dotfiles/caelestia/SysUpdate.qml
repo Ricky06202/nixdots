@@ -17,7 +17,7 @@ Singleton {
 
     readonly property string dir: Quickshell.env("HOME") + "/.cache/sys-update"
 
-    property string status: "idle" // idle | running | ok | error
+    property string status: "idle" // idle | running | ok | error | cancelled
     property real since: 0 // epoch (s) del último cambio de estado
     property int code: 0
     property string log: ""
@@ -34,6 +34,13 @@ Singleton {
         since = Date.now() / 1000;
         log = "";
         launcher.running = true;
+    }
+
+    // El trap de sys-update mata el rebuild (root) y escribe "cancelled".
+    function stop(): void {
+        if (!running || stopper.running)
+            return;
+        stopper.running = true;
     }
 
     function parseState(raw: string): void {
@@ -59,6 +66,13 @@ Singleton {
             if (code !== 0)
                 stateFile.reload();
         }
+    }
+
+    Process {
+        id: stopper
+
+        command: ["systemctl", "--user", "stop", "--no-block", "sys-update.service"]
+        onExited: stateFile.reload()
     }
 
     FileView {
