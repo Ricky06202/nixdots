@@ -1,7 +1,7 @@
 { pkgs }:
 
 let
-  version = "0.2.109";
+  version = "0.2.130";
   inherit (pkgs) lib;
 
   runtimeLibs = with pkgs; [
@@ -12,6 +12,7 @@ let
     libxcb
     libxkbcommon
     stdenv.cc.cc.lib
+    udev
     vulkan-loader
     wayland
   ];
@@ -32,8 +33,8 @@ pkgs.stdenvNoCC.mkDerivation {
   inherit version;
 
   src = pkgs.fetchurl {
-    url = "https://dl.playhorizon.dev/launcher%400.2.109-mirror.4/horizon-launcher-linux-x86_64.tar.gz";
-    hash = "sha256-o8KIZ8T8cOrkkMQJ34OaReM8DA6qtaffz/z9yD11Rg8=";
+    url = "https://github.com/horizon-rust/horizon/releases/download/launcher%40${version}/horizon-launcher-linux-x86_64.tar.gz";
+    hash = "sha256-MtMwyXpL1SQoz/EIeRs0MGpfpAIpUBrmSbXdNp4TV0Y=";
   };
 
   nativeBuildInputs = [
