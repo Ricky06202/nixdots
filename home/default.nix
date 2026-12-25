@@ -569,6 +569,20 @@ EOF
     '';
   };
 
+  # Comprimir: file-roller --add abre su diálogo (nombre, formato, contraseña)
+  home.file.".local/share/nemo/actions/compress.nemo_action" = {
+    text = ''
+      [Nemo Action]
+      Name=Comprimir…
+      Comment=Crea un comprimido con los elementos seleccionados
+      Exec=file-roller --add %F
+      Icon-Name=package-x-generic
+      Selection=notnone
+      Extensions=any;
+      Quote=double
+    '';
+  };
+
   home.file.".local/share/nemo/actions/rar-extract.nemo_action" = {
     text = ''
       [Nemo Action]

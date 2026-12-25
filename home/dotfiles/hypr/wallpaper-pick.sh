@@ -33,9 +33,9 @@ if [ -n "$PICK" ]; then
         # --no-smart: regenera colores dynamic desde el wallpaper sin cambiar a
         # modo claro (evita flashbang). El modo/variant se mantienen como están.
         caelestia wallpaper -f "$PICK" --no-smart
-        # Re-evaluar hyprland.lua: relee scheme/current.lua y actualiza bordes.
-        # El autostart está en hl.on('hyprland.start'), así que no se repite.
-        hyprctl reload
+        # Sin 'hyprctl reload': recargar la config resetea el layout de teclado
+        # (y el estado por ventana, p.ej. Colemak con Super+Shift+T). Los bordes
+        # toman los colores nuevos de scheme/current.lua en el próximo reload/login.
     else
         STATE_DIR="$HOME/.local/state/caelestia/wallpaper"
         mkdir -p "$STATE_DIR"
