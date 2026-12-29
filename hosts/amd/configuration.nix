@@ -145,7 +145,6 @@ in
   # Canvas web privado para programar desde el celular. El agente corre como
   # usuario sin privilegios; solo puede modificar /srv/agent-canvas y su estado
   # privado. Los modelos siguen siendo los de Jan (puerto estable por el bridge).
-  services.tailscale.enable = true;
 
   users.users.agentcanvas = {
     isSystemUser = true;
@@ -354,21 +353,7 @@ in
     };
   };
 
-  # The systemd unit is deliberately not enabled: first join the PC to your
-  # tailnet with `tailscale up`, then start this once. Serve stays private and
-  # Tailscale persists the HTTPS route across reboots.
-  systemd.services.jan-remoto-tailscale-serve = {
-    description = "Expose Jan Remoto PWA over private Tailscale HTTPS";
-    after = [ "tailscaled.service" "nginx.service" ];
-    requires = [ "tailscaled.service" "nginx.service" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg http://127.0.0.1:8001";
-    };
-  };
-
-  # Microcode AMD (estabilidad/seguridad del CPU).
+  # The systemd unit is deliberatelyidad del CPU).
   hardware.cpu.amd.updateMicrocode = true;
 
   zramSwap.memoryPercent = 25;
