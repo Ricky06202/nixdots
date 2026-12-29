@@ -11,7 +11,7 @@ let
     url = "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v${version}/Heroic-${version}-linux-x86_64.AppImage";
     hash = "sha256-wnDoZfJp1DZCmvxOSdrZCe68BIxzPbGZHaikChVZHCE=";
   };
-  extracted = pkgs.appimageTools.extractType2 { inherit pname version src; };
+  extracted = pkgs.appimageTools.extract { inherit pname version src; };
 in
 pkgs.appimageTools.wrapType2 {
   inherit pname version src;
@@ -22,7 +22,7 @@ pkgs.appimageTools.wrapType2 {
     gamemode
     gamescope
     mangohud
-    xorg.setxkbmap # game-us.sh (Colemak-DH -> US en XWayland) corre dentro del FHS
+    setxkbmap # game-us.sh (Colemak-DH -> US en XWayland) corre dentro del FHS
     curl
     p7zip
     cabextract

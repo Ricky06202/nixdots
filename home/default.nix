@@ -952,8 +952,9 @@ EOF
     force = true;
   };
 
-  # El botón lo arranca con `systemctl --user start --no-block sys-update` y el
-  # timer lo corre solo a los 3 min de iniciar sesión (= al prender la PC).
+  # El botón lo arranca con `systemctl --user start --no-block sys-update`.
+  # Sin timer: el update automático al iniciar sesión se quitó a propósito
+  # (molestaba al usar la PC); se actualiza solo a mano (botón o alias `update`).
   # keep-old: el propio rebuild activa home-manager; sin esto sd-switch podría
   # reiniciar la unidad y matar el nixos-rebuild que corre dentro.
   systemd.user.services.sys-update = {
@@ -966,12 +967,6 @@ EOF
       ExecStart = "${config.home.homeDirectory}/.local/bin/sys-update";
       TimeoutStartSec = "infinity";
     };
-  };
-
-  systemd.user.timers.sys-update = {
-    Unit.Description = "Update automático al iniciar sesión";
-    Timer.OnStartupSec = "3min";
-    Install.WantedBy = [ "timers.target" ];
   };
 
   home.file.".local/share/applications/ia-local.desktop" = lib.mkIf (hostName == "amd") {
