@@ -853,11 +853,13 @@ in
   # muere con 255/EXCEPTION en "open(...pid): File exists" — con
   # Type=dbus eso además hace fallar el switch-to-configuration entero.
   # Borrarlo antes de arrancar (el "-" ignora el error si no existe; ruta
-  # absoluta porque el PATH de la unidad no trae coreutils) deja el
+  # absoluta porque el PATH de la unidad no trae coreutils; "+" lo corre con
+  # privilegios completos porque CapabilityBoundingSet le quita
+  # CAP_DAC_OVERRIDE y root no puede borrar el pid de avahi) deja el
   # servicio autorecoverable. El archivo lo crea nixpkgs vía
   # systemd.tmpfiles.rules, de ahí la ruta fija.
   systemd.services.avahi-daemon.serviceConfig.ExecStartPre =
-    "-${pkgs.coreutils}/bin/rm -f /run/avahi-daemon/pid";
+    "-+${pkgs.coreutils}/bin/rm -f /run/avahi-daemon/pid";
 
   # Enable the OpenSSH daemon.
   # services.openssh.enable = true;
