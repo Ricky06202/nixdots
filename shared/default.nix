@@ -291,8 +291,11 @@ in
       # Forzar tema oscuro (sin esto GTK usa el tema claro por defecto).
       GTK.application_prefer_dark_theme = true;
 
-      background.path = "/var/lib/regreet/background.jpg";
-      background.fit = "Cover";
+      # SIN background.path: ReGreet 0.5 lo abre con gtk_media_file (GStreamer
+      # + GL compartido con GTK). Tras unos minutos en el greeter el hilo
+      # principal de GTK se quedaba bloqueado (GstPlay seguía girando) y la
+      # pantalla dejaba de aceptar teclado. El fondo va por CSS (textura
+      # estática, sin GStreamer) más abajo en extraCss.
 
       appearance.greeting_msg = "Bienvenido de vuelta";
 
@@ -311,6 +314,9 @@ in
     extraCss = ''
       window {
         background-color: #0e1117;
+        background-image: url("file:///var/lib/regreet/background.jpg");
+        background-size: cover;
+        background-position: center;
       }
       #welcome-label {
         font-size: 48px;
