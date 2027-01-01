@@ -171,6 +171,10 @@ RUSTEOF
       update = "cd /home/ricky/Dev/nixdots && nix flake update && ./packages/chatgpt-official/update.sh && sudo nixos-rebuild switch --flake /home/ricky/Dev/nixdots#${hostName} && flatpak update -y --noninteractive";
       # upgrade: solo reconstruye con el lock actual (sin actualizar inputs)
       upgrade = "sudo nixos-rebuild switch --flake /home/ricky/Dev/nixdots#${hostName}";
+      # clean: borra generaciones viejas y basura del store (usuario + sistema),
+      # runtime sin usar de flatpak y journals antiguos. OJO: quita el rollback
+      # a generaciones anteriores; no toca /nix/store en uso ni archivos de casa.
+      clean = "nix-collect-garbage -d && sudo nix-collect-garbage -d && flatpak uninstall --unused -y && sudo journalctl --vacuum-size=200M";
     };
     initContent = ''
       # zoxide: z (saltar a directorios frecuentes)
